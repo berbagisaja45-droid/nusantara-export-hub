@@ -42,7 +42,7 @@ async function requireAdmin(req: Request) {
   if (String(user.email || "").toLowerCase() !== expectedEmail) {
     return { ok: false as const, status: 403, error: "Admin access required." };
   }
-  return { ok: true as const, url, serviceKey, headers: {
+  return { ok: true as const, url, serviceKey, userId: String(user.id || ""), headers: {
     apikey: serviceKey,
     Authorization: "Bearer " + serviceKey,
     "Content-Type": "application/json"
@@ -156,9 +156,7 @@ Deno.serve(async (req) => {
       producer_id: /^[0-9a-f-]{36}$/i.test(producerId) ? producerId : null,
       product_id: /^[0-9a-f-]{36}$/i.test(productId) ? productId : null,
       rfq_id: /^[0-9a-f-]{36}$/i.test(rfqId) ? rfqId : null,
-      created_by: clean((await fetch(auth.url + "/auth/v1/user", {
-        headers: { apikey: req.headers.get("apikey") || "", Authorization: req.headers.get("authorization") || "" }
-      }).then(r => r.json()).catch(() => ({}))).id, 60) || null
+      created_by: auth.userId || null
     };
 
     const created = await fetch(auth.url + "/rest/v1/supply_chain_shipments", {
