@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Secure public shipment tracking for Nusantara Export Hub.">
+<title>Supply Chain Tracker · Nusantara Export Hub</title>
+<link rel="stylesheet" href="styles.css?v=20261207-supply-chain">
+<style>
+.tracker-hero{background:#153f30;color:white;padding:48px max(6%,calc((100% - 1120px)/2));}
+.tracker-hero small{letter-spacing:2px;color:#d5e6c8;font-weight:bold}
+.tracker-hero h1{font:clamp(34px,5vw,52px) Georgia;margin:14px 0 10px}
+.tracker-hero p{max-width:720px;color:#e5eee6;line-height:1.7}
+.tracker-wrap{max-width:1120px;margin:34px auto 70px;padding:0 22px}
+.tracker-panel{background:#fff;border:1px solid #e0e8dd;border-radius:10px;padding:24px;margin-bottom:20px;box-shadow:0 12px 34px rgba(20,47,36,.045)}
+.tracker-search{display:flex;gap:10px;flex-wrap:wrap;max-width:760px}
+.tracker-search input{flex:1;min-width:230px;padding:14px;border:1px solid #cfdacb;border-radius:5px;font:16px Arial}
+.tracker-status{display:inline-flex;align-items:center;gap:8px;border-radius:30px;padding:7px 12px;background:#edf5e9;color:#1e5039;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
+.tracker-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.tracker-fact{background:#f7f8f3;border:1px solid #e4eae1;border-radius:7px;padding:14px}
+.tracker-fact small{display:block;color:#708074;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.tracker-fact strong{display:block;margin-top:8px;color:#1e5039;font-size:15px;overflow-wrap:anywhere}
+.tracker-route{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid #e8ede5}
+.tracker-route strong{display:block;font:22px Georgia;color:#1e5039;margin-top:5px}
+.tracker-route small{font-size:11px;color:#768277;text-transform:uppercase;letter-spacing:1px}
+.tracker-line{height:2px;width:100px;background:linear-gradient(90deg,#97b38f,#d4b957);position:relative}
+.tracker-line:after{content:"";position:absolute;right:-2px;top:-4px;width:10px;height:10px;border-radius:50%;background:#d4b957}
+.tracker-timeline{list-style:none;padding:8px 0 0;margin:0}
+.tracker-event{display:grid;grid-template-columns:26px 1fr;gap:13px;position:relative;padding:0 0 23px}
+.tracker-event:not(:last-child):before{content:"";position:absolute;left:11px;top:22px;bottom:0;width:2px;background:#dce6d9}
+.tracker-dot{width:24px;height:24px;border:2px solid #88a783;background:#eef5e9;border-radius:50%;z-index:1}
+.tracker-event h3{font:19px Georgia;color:#1e5039;margin:0 0 5px}
+.tracker-event p{font-size:13px;line-height:1.6;color:#596a5e;margin:4px 0}
+.tracker-event time{font-size:11px;color:#839087}
+.tracker-empty{padding:18px;border:1px dashed #cbd8c8;border-radius:8px;color:#657468;background:#fafbf8}
+.tracker-error{color:#8a3838}
+@media(max-width:760px){.tracker-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.tracker-route strong{font-size:18px}.tracker-line{width:50px}}
+@media(max-width:480px){.tracker-wrap{padding:0 14px}.tracker-panel{padding:17px}.tracker-route{gap:8px}.tracker-route strong{font-size:15px}.tracker-fact{padding:11px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav><a href="marketplace.html">Marketplace</a><a href="producers.html">Producers</a><a href="buyer.html">Buyer RFQ</a><a href="supply-chain.html">Track shipment</a><a href="export-intelligence.html">Export data</a><a href="admin.html">Admin</a></nav><a class="button" href="buyer.html">Request a quote</a></header>
+<section class="tracker-hero"><small>END-TO-END EXPORT VISIBILITY</small><h1>Supply Chain Tracker</h1><p>Follow your shipment journey from product origin in Indonesia to its destination. Enter the tracking code provided by Nusantara Export Hub to view verified public milestones.</p></section>
+<main class="tracker-wrap">
+<section class="tracker-panel">
+<h2 style="font:28px Georgia;color:#1e5039;margin:0 0 8px">Track your shipment</h2>
+<p style="color:#68776d;line-height:1.6">Use the unique code beginning with <strong>NEH-</strong>. For privacy, only approved shipment details and public milestones are shown.</p>
+<form id="shipment-track-form" class="tracker-search">
+<input id="shipment-code" name="tracking_code" maxlength="36" autocomplete="off" placeholder="NEH-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" required aria-label="Shipment tracking code">
+<button class="button" type="submit">Track shipment</button>
+</form>
+<p id="shipment-track-message" role="status" style="color:#66756a;font-size:13px;margin:14px 0 0">Your shipment information will appear here.</p>
+</section>
+<section id="shipment-result" class="tracker-panel" hidden>
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+<div><small style="color:#77857a;letter-spacing:1px">SHIPMENT REFERENCE</small><h2 id="shipment-code-label" style="font:23px Georgia;color:#1e5039;margin:6px 0">—</h2></div>
+<span id="shipment-status" class="tracker-status">—</span>
+</div>
+<div class="tracker-route">
+<div><small>Origin</small><strong id="shipment-origin">—</strong></div>
+<div class="tracker-line" aria-hidden="true"></div>
+<div style="text-align:right"><small>Destination</small><strong id="shipment-destination">—</strong></div>
+</div>
+<div class="tracker-facts">
+<div class="tracker-fact"><small>Product</small><strong id="shipment-product">—</strong></div>
+<div class="tracker-fact"><small>Producer</small><strong id="shipment-producer">—</strong></div>
+<div class="tracker-fact"><small>Quantity</small><strong id="shipment-quantity">—</strong></div>
+<div class="tracker-fact"><small>Batch</small><strong id="shipment-batch">—</strong></div>
+<div class="tracker-fact"><small>Estimated departure</small><strong id="shipment-departure">—</strong></div>
+<div class="tracker-fact"><small>Estimated arrival</small><strong id="shipment-arrival">—</strong></div>
+<div class="tracker-fact"><small>Current milestone</small><strong id="shipment-stage">—</strong></div>
+<div class="tracker-fact"><small>Last update</small><strong id="shipment-updated">—</strong></div>
+</div>
+<div id="shipment-public-note" class="tracker-empty" hidden></div>
+<h2 style="font:25px Georgia;color:#1e5039;margin:26px 0 12px">Shipment journey</h2>
+<ol id="shipment-timeline" class="tracker-timeline"></ol>
+</section>
+<section class="tracker-panel" style="background:#f7f8f3">
+<h3 style="font:21px Georgia;color:#1e5039;margin-top:0">Need assistance?</h3>
+<p style="color:#68776d;line-height:1.6">For shipment detail corrections or delivery coordination, contact the Nusantara Export Hub Trade Desk and provide your tracking code.</p>
+<a class="button" href="buyer.html">Contact the trade desk</a>
+</section>
+</main>
+<footer><b>NUSANTARA EXPORT HUB</b><p>From Nature to Global Markets.</p><a href="index.html">Back to homepage</a></footer>
+<script>
+const SUPPLY_CHAIN_API="https://qbvbiaiwlgldxbnkpoyz.supabase.co/functions/v1/supply-chain-api";
+const SUPABASE_KEY="sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u";
+const stageNames={
+ sourcing:"Sourcing",collection:"Collection",processing:"Processing",quality_check:"Quality inspection",
+ warehouse:"Warehouse",export_documents:"Export documents",customs:"Customs clearance",
+ in_transit:"In transit",arrived:"Arrived at destination",delivered:"Delivered",exception:"Exception"
+};
+const $=id=>document.getElementById(id);
+const form=$("shipment-track-form");
+const message=$("shipment-track-message");
+const result=$("shipment-result");
+const formatDate=value=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Not recorded";
+const formatDay=value=>value?new Date(value+"T00:00:00").toLocaleDateString():"Not scheduled";
+function setText(id,value){$(id).textContent=value===null||value===undefined||value===""?"Not recorded":String(value);}
+async function trackShipment(code, updateAddress=false){
+ const cleanCode=code.trim().toUpperCase();
+ if(!/^NEH-[A-F0-9]{32}$/.test(cleanCode))throw new Error("Enter the complete tracking code beginning with NEH-.");
+ const response=await fetch(SUPPLY_CHAIN_API+"?tracking_code="+encodeURIComponent(cleanCode),{
+  method:"GET",headers:{apikey:SUPABASE_KEY}
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"Shipment could not be found.");
+ const s=data.shipment||{};
+ setText("shipment-code-label",s.tracking_code);
+ setText("shipment-origin",s.origin_regency_city||"Indonesia");
+ setText("shipment-destination",s.destination_country);
+ setText("shipment-product",s.product_name);
+ setText("shipment-producer",s.producer_name);
+ setText("shipment-quantity",(s.quantity??"—")+" "+(s.unit||""));
+ setText("shipment-batch",s.batch_code);
+ setText("shipment-departure",formatDay(s.estimated_departure));
+ setText("shipment-arrival",formatDay(s.estimated_arrival));
+ setText("shipment-stage",stageNames[s.current_stage]||s.current_stage);
+ setText("shipment-updated",formatDate(s.updated_at));
+ const status=$("shipment-status");
+ status.textContent=({in_progress:"In progress",delayed:"Delayed",on_hold:"On hold",completed:"Completed"})[s.shipment_status]||s.shipment_status||"In progress";
+ status.style.background=s.shipment_status==="completed"?"#e4f2e6":s.shipment_status==="on_hold"||s.shipment_status==="delayed"?"#fff0e6":"#edf5e9";
+ status.style.color=s.shipment_status==="completed"?"#1e653b":s.shipment_status==="on_hold"||s.shipment_status==="delayed"?"#985321":"#1e5039";
+ const note=$("shipment-public-note");
+ note.hidden=!s.public_note;
+ note.textContent=s.public_note||"";
+ const timeline=$("shipment-timeline");
+ timeline.replaceChildren();
+ const events=Array.isArray(data.events)?data.events:[];
+ if(!events.length){
+  const li=document.createElement("li");li.className="tracker-empty";li.textContent="No public milestones have been recorded yet.";timeline.appendChild(li);
+ }else{
+  events.forEach(event=>{
+   const item=document.createElement("li");item.className="tracker-event";
+   const dot=document.createElement("span");dot.className="tracker-dot";item.appendChild(dot);
+   const content=document.createElement("div");
+   const title=document.createElement("h3");title.textContent=event.event_title||stageNames[event.stage]||event.stage;
+   const description=document.createElement("p");description.textContent=event.event_description||"Milestone recorded.";
+   const location=document.createElement("p");location.textContent=event.location_name?"Location: "+event.location_name:"";
+   const date=document.createElement("time");date.dateTime=event.occurred_at;date.textContent=formatDate(event.occurred_at);
+   content.append(title,description);if(event.location_name)content.appendChild(location);content.appendChild(date);
+   item.appendChild(content);timeline.appendChild(item);
+  });
+ }
+ result.hidden=false;message.textContent="Shipment record found. Public timeline loaded.";
+ if(updateAddress){
+  const u=new URL(window.location.href);u.searchParams.set("code",cleanCode);
+  window.history.replaceState({},"",u);
+ }
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();const button=form.querySelector("button");
+ button.disabled=true;button.textContent="Searching…";message.classList.remove("tracker-error");
+ message.textContent="Looking up shipment…";result.hidden=true;
+ try{await trackShipment($("shipment-code").value,true);}
+ catch(err){message.textContent=err.message;message.classList.add("tracker-error");}
+ finally{button.disabled=false;button.textContent="Track shipment";}
+});
+const params=new URLSearchParams(window.location.search);
+const initialCode=params.get("code");
+if(initialCode){$("shipment-code").value=initialCode;trackShipment(initialCode).catch(err=>{message.textContent=err.message;message.classList.add("tracker-error");});}
+</script>
+</body></html>
