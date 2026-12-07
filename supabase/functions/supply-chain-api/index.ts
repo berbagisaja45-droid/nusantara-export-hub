@@ -183,7 +183,8 @@ Deno.serve(async (req) => {
         event_title: "Shipment record created",
         event_description: "The shipment record has been created in Nusantara Export Hub.",
         location_name: row.origin_regency_city,
-        is_public: true
+        is_public: true,
+        created_by: auth.userId || null
       })
     });
     if (!eventResponse.ok) {
@@ -213,7 +214,8 @@ Deno.serve(async (req) => {
       event_description: clean(body.event_description, 800) || null,
       location_name: clean(body.location_name, 160) || null,
       occurred_at: occurredAt && !Number.isNaN(Date.parse(occurredAt)) ? occurredAt : new Date().toISOString(),
-      is_public: body.is_public !== false
+      is_public: body.is_public !== false,
+      created_by: auth.userId || null
     };
     const inserted = await fetch(auth.url + "/rest/v1/supply_chain_events", {
       method: "POST",
