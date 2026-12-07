@@ -55,7 +55,7 @@ async function getPublicShipment(url: string, key: string, trackingCode: string)
   }
   const headers = { apikey: key, Authorization: "Bearer " + key };
   const query = new URLSearchParams({
-    select: "tracking_code,product_name,producer_name,origin_regency_city,destination_country,quantity,unit,batch_code,current_stage,shipment_status,estimated_departure,estimated_arrival,public_note,created_at,updated_at",
+    select: "id,tracking_code,product_name,producer_name,origin_regency_city,destination_country,quantity,unit,batch_code,current_stage,shipment_status,estimated_departure,estimated_arrival,public_note,created_at,updated_at",
     tracking_code: "eq." + trackingCode,
     limit: "1"
   });
@@ -69,10 +69,12 @@ async function getPublicShipment(url: string, key: string, trackingCode: string)
     return reply(404, { error: "Tracking code not found." });
   }
   const shipment = shipments[0];
+  const shipmentId = shipment.id;
+  delete shipment.id;
 
   const eventQuery = new URLSearchParams({
     select: "stage,event_title,event_description,location_name,occurred_at",
-    shipment_id: "eq." + shipment.id,
+    shipment_id: "eq." + shipmentId,
     is_public: "eq.true",
     order: "occurred_at.asc"
   });
