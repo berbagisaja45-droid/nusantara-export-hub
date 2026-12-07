@@ -32,6 +32,17 @@
 .product-detail-list dt{font-weight:bold;color:#526456}
 .product-detail-list dd{margin:0}
 .product-review-caution{margin-top:12px;padding:10px;background:#fff7e6;border-left:3px solid #b48a35;font-size:12px}
+.supply-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:920px}
+.supply-form label{display:grid;gap:6px;font-size:13px;font-weight:bold;color:#526456}
+.supply-form input,.supply-form select,.supply-form textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8e0d5;border-radius:4px;font:14px Arial;background:#fff}
+.supply-form .full{grid-column:1/-1}
+.supply-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.supply-code{font-family:monospace;overflow-wrap:anywhere;color:#1e5039;font-weight:bold}
+.supply-event-card{border:1px solid #e3e8e0;border-radius:8px;padding:16px;background:#fbfcf8;margin-top:12px}
+.supply-event-card h3{font:20px Georgia;color:#1e5039;margin:0 0 8px}
+.supply-check{display:flex!important;align-items:center;gap:8px!important}
+.supply-check input{width:auto}
+@media(max-width:650px){.supply-form{grid-template-columns:1fr}.supply-form .full{grid-column:auto}.supply-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.product-detail-list{grid-template-columns:1fr;gap:2px}.product-detail-list dd{margin-bottom:8px}}
 
 
@@ -53,7 +64,7 @@
  <div><small>Matched / introduced</small><strong id="kpi-rfq-matched">0</strong></div>
  <div><small>Closed / rejected</small><strong id="kpi-rfq-closed">0</strong></div>
 </div>
-<div class="admin-tabs"><button id="tab-producers" class="active" type="button">Producers</button><button id="tab-rfqs" type="button">Buyer RFQs</button><button id="tab-products" type="button">Product Catalog</button></div>
+<div class="admin-tabs"><button id="tab-producers" class="active" type="button">Producers</button><button id="tab-rfqs" type="button">Buyer RFQs</button><button id="tab-products" type="button">Product Catalog</button><button id="tab-supply" type="button">Supply Chain</button></div>
 <section id="producer-panel"><h2 class="section-title">Producer applications</h2><div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Business</th><th>Region</th><th>Contact</th><th>Description</th><th>Status</th><th>Review</th></tr></thead><tbody id="producer-rows"></tbody></table></div></section>
 <section id="rfq-panel" class="hidden"><h2 class="section-title">Buyer requests for quotation</h2><p>Update the pipeline status after reviewing and contacting the buyer. Status changes are saved to Supabase.</p>
 <div class="rfq-tools">
@@ -77,5 +88,53 @@
  <div class="rfq-tools"><input id="product-search" type="search" placeholder="Search product, supplier, HS Code..." aria-label="Search product catalog"></div>
  <p id="product-result-count" class="rfq-result-count" aria-live="polite">0 products shown.</p>
  <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Product</th><th>Supplier / region / contact</th><th>Category</th><th>HS Code</th><th>MOQ / capacity</th><th>Indicative price</th><th>Submitted</th><th>Details</th><th>Publication status</th></tr></thead><tbody id="product-rows"></tbody></table></div>
+
+<section id="supply-panel" class="hidden">
+ <h2 class="section-title">Supply Chain Control Tower</h2>
+ <p>Manage shipments from product origin to buyer destination. Each shipment receives a unique public tracking code. Only public milestones are visible to buyers.</p>
+ <div class="admin-kpis supply-kpis">
+  <div><small>Total shipments</small><strong id="kpi-supply-total">0</strong></div>
+  <div><small>In progress</small><strong id="kpi-supply-progress">0</strong></div>
+  <div><small>In transit</small><strong id="kpi-supply-transit">0</strong></div>
+  <div><small>Completed</small><strong id="kpi-supply-completed">0</strong></div>
+ </div>
+ <div class="admin-card">
+  <h3 style="font:23px Georgia;color:#1e5039;margin-top:0">Create shipment</h3>
+  <form id="supply-create-form" class="supply-form">
+   <label>Product name<input name="product_name" required maxlength="180" placeholder="e.g. West Sumatra Cinnamon"></label>
+   <label>Producer / business<input name="producer_name" maxlength="180" placeholder="Registered producer"></label>
+   <label>Origin district / city<input name="origin_regency_city" maxlength="100" placeholder="e.g. Kabupaten Tanah Datar"></label>
+   <label>Destination country<input name="destination_country" required maxlength="100" placeholder="e.g. Japan"></label>
+   <label>Quantity<input name="quantity" required type="number" min="0.001" step="0.001"></label>
+   <label>Unit<select name="unit"><option value="kg">kg</option><option value="metric tons">metric tons</option><option value="units">units</option><option value="cartons">cartons</option><option value="bags">bags</option></select></label>
+   <label>Batch / lot code<input name="batch_code" maxlength="100"></label>
+   <label>Estimated departure<input name="estimated_departure" type="date"></label>
+   <label>Estimated arrival<input name="estimated_arrival" type="date"></label>
+   <label class="full">Public buyer note<textarea name="public_note" rows="2" maxlength="500" placeholder="Optional note visible on public tracking"></textarea></label>
+   <button class="button full" type="submit">Create shipment & generate tracking code</button>
+  </form>
+  <p id="supply-create-note" class="admin-note" role="status">A unique tracking code will be generated after the shipment is saved.</p>
+ </div>
+ <div class="admin-card">
+  <h3 style="font:23px Georgia;color:#1e5039;margin-top:0">Record shipment milestone</h3>
+  <form id="supply-event-form" class="supply-form">
+   <label class="full">Shipment<select name="shipment_id" id="supply-event-shipment" required><option value="">Select shipment</option></select></label>
+   <label>Milestone stage<select name="stage" required>
+    <option value="sourcing">Sourcing</option><option value="collection">Collection</option><option value="processing">Processing</option><option value="quality_check">Quality check</option><option value="warehouse">Warehouse</option><option value="export_documents">Export documents</option><option value="customs">Customs</option><option value="in_transit">In transit</option><option value="arrived">Arrived</option><option value="delivered">Delivered</option><option value="exception">Exception / issue</option>
+   </select></label>
+   <label>Event title<input name="event_title" required maxlength="140" placeholder="e.g. Quality inspection passed"></label>
+   <label>Location<input name="location_name" maxlength="160" placeholder="Facility, warehouse, port or city"></label>
+   <label class="full">Event description<textarea name="event_description" rows="3" maxlength="800" placeholder="Describe the milestone and supporting information"></textarea></label>
+   <label>Event time<input name="occurred_at" type="datetime-local"></label>
+   <label class="supply-check"><input name="is_public" type="checkbox" checked> Visible to buyer on public tracking</label>
+   <button class="button full" type="submit">Save shipment milestone</button>
+  </form>
+  <p id="supply-event-note" class="admin-note" role="status">Internal events remain private. Only milestones marked visible are shown to buyers.</p>
+ </div>
+ <h3 class="section-title">Shipment register</h3>
+ <div class="rfq-tools"><input id="supply-search" type="search" placeholder="Search tracking code, product, producer or destination" aria-label="Search shipments"><button id="supply-refresh" type="button" class="button secondary">Refresh shipments</button></div>
+ <p id="supply-result-count" class="rfq-result-count">0 shipments shown.</p>
+ <div style="overflow-x:auto"><table class="admin-table" style="min-width:900px"><thead><tr><th>Tracking code</th><th>Product / producer</th><th>Origin → destination</th><th>Quantity</th><th>Current stage</th><th>Status</th><th>ETA</th><th>Buyer tracking</th></tr></thead><tbody id="supply-rows"></tbody></table></div>
 </section>
-</section></main><script src="admin.js?v=20261124-rfq-email-notify1"></script></body></html>
+</section>
+</section></main><script src="admin.js?v=20261207-supply-chain1"></script></body></html>
