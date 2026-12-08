@@ -1,2 +1,5 @@
 [functions.submit-intake]
 verify_jwt = false
+
+[functions.supply-chain-api]
+verify_jwt = false
