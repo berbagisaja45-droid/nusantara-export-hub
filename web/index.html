@@ -1,26 +1,98 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Nusantara Export Hub feature dashboard"><title>Dashboard · Nusantara Export Hub</title><link rel="stylesheet" href="styles.css?v=20261122-screen"><style>
-.neh-hero-banner{width:100%;margin:0;overflow:hidden;background:#e9f4e8;border-bottom:1px solid #d7e5d4}
-.neh-hero-banner img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;object-position:center}
-.neh-welcome{max-width:1180px;margin:30px auto 20px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.neh-welcome small{color:#39724d;font-weight:700;letter-spacing:1.5px}
-.neh-welcome h1{font:clamp(25px,3vw,36px) Georgia,serif;color:#164d35;margin:8px 0}
-.neh-welcome p{max-width:760px;color:#53695b;line-height:1.65;margin:0}
-@media(max-width:600px){.neh-welcome{margin:20px auto 14px}.neh-hero-banner img{max-height:none}}
-</style></head><body><header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav><a href="marketplace.html">Marketplace</a><a href="producers.html">Producers</a><a href="producer-register.html">Register producer</a><a href="product-submit.html">Register product</a><a href="buyer-catalog.html">Buyer catalog</a><a href="buyer.html">Buyer RFQ</a><a href="export-intelligence.html">Export data</a><a href="admin.html">Admin</a></nav><a class="button" href="buyer.html">Request a quote</a></header>
-<section class="neh-hero-banner" aria-label="Nusantara Export Hub — Sumatera Barat ke pasar dunia">
-  <img src="assets/Nusantara_ From Nature to Global Markets (1).png" alt="Panorama Sumatera Barat, Rumah Gadang, Gunung Marapi, produk unggulan daerah seperti madu, kopi, kayu manis, kakao, kelapa dan rempah, serta kapal, kontainer dan pesawat untuk menggambarkan lalu lintas ekspor ke pasar global" fetchpriority="high">
-</section>
-<main><section class="neh-welcome"><div><small>PLATFORM EKSPOR TERPADU · SUMATERA BARAT</small><h1>Produk unggulan daerah, terhubung ke pasar dunia</h1><p>Jelajahi produsen, katalog produk, data perdagangan, dan layanan permintaan penawaran dalam satu pintu ekspor Nusantara.</p></div><a class="button" href="buyer.html">Ajukan permintaan penawaran</a></section><div class="v2-wrap"><div class="feature-launch-grid">
-<a class="feature-launch-card" href="regional-map.html"><span>02</span><h2>Interactive Regional Export Map</h2><p>Telusuri 19 kabupaten/kota, sentra produksi, produsen, dan produk unggulan Sumatera Barat melalui peta interaktif.</p><b>Buka peta wilayah →</b></a>
-<a class="feature-launch-card" href="producers.html"><span>03</span><h2>Verified Supplier Ecosystem</h2><p>Temukan profil produsen, status verifikasi, kapasitas, fasilitas, sertifikasi, dan dokumen pendukung.</p><b>Jelajahi pemasok →</b></a>
-<a class="feature-launch-card" href="admin.html#rfq-panel"><span>04</span><h2>AI Buyer–Supplier Matching</h2><p>Kelola pencocokan RFQ dan pemasok berdasarkan produk, kuantitas, wilayah, kapasitas, dan persyaratan buyer.</p><b>Buka matching workspace →</b></a>
-<a class="feature-launch-card" href="buyer.html"><span>05</span><h2>Buyer Command Center</h2><p>Satukan RFQ, penawaran, komunikasi, dokumen, dan status transaksi dalam satu ruang kerja buyer.</p><b>Buka buyer center →</b></a>
-<a class="feature-launch-card" href="marketplace.html"><span>01</span><h2>Marketplace</h2><p>Jelajahi produk ekspor Indonesia dan penawaran pemasok.</p><b>Buka marketplace →</b></a>
-<a class="feature-launch-card" href="producers.html"><span>02</span><h2>Direktori Produsen</h2><p>Temukan produsen, koperasi, UMKM dan jaringan pemasok terverifikasi.</p><b>Buka direktori →</b></a>
-<a class="feature-launch-card" href="producer-register.html"><span>03</span><h2>Producer Registration</h2><p>Ajukan profil usaha untuk diverifikasi dan masuk jaringan pemasok.</p><b>Daftar produsen →</b></a><a class="feature-launch-card" href="product-submit.html"><span>03</span><h2>Registrasi Produk</h2><p>Ajukan produk baru untuk diperiksa dan dipublikasikan Admin.</p><b>Daftarkan produk →</b></a>
-<a class="feature-launch-card" href="buyer-catalog.html"><span>04</span><h2>Buyer Product Search</h2><p>Cari produk berdasarkan nama, kategori, wilayah dan HS Code.</p><b>Cari produk →</b></a>
-<a class="feature-launch-card" href="buyer.html"><span>05</span><h2>Buyer RFQ</h2><p>Kirim permintaan penawaran dengan kuantitas, spesifikasi dan Incoterms.</p><b>Kirim RFQ →</b></a>
-<a class="feature-launch-card" href="export-intelligence.html"><span>06</span><h2>Export Intelligence</h2><p>Pantau statistik ekspor Indonesia dan Sumatera Barat.</p><b>Lihat statistik →</b></a>
-<a class="feature-launch-card" href="supply-chain.html"><span>07</span><h2>Supply Chain Tracker</h2><p>Lacak perjalanan produk dari sumber, pengolahan, dokumen ekspor, hingga diterima buyer.</p><b>Lacak pengiriman →</b></a>
-<a class="feature-launch-card" href="admin.html"><span>08</span><h2>Admin Workspace</h2><p>Kelola produsen, katalog produk, RFQ, pemasok dan pengiriman.</p><b>Buka Admin →</b></a>
-</div></div></main><footer><div><b>NUSANTARA EXPORT HUB</b><p>Connecting local producers to global markets.</p></div><a href="index.html">Back to dashboard</a><p>© <span id="year"></span> Nusantara Export Hub</p></footer></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nusantara Export Hub menghubungkan produsen Sumatera Barat dengan pembeli global melalui marketplace, direktori pemasok, regional intelligence, RFQ, dan pelacakan rantai pasok.">
+<meta name="theme-color" content="#103d2c">
+<title>Nusantara Export Hub — From West Sumatra to the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261208-worldclass">
+<style>
+:root{--neh-forest:#103d2c;--neh-leaf:#2c6a48;--neh-gold:#d9ae58;--neh-paper:#f7f8f3;--neh-ink:#182b22}
+body{font-family:'DM Sans',Arial,sans-serif;color:var(--neh-ink);background:#fff}
+header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);box-shadow:0 3px 20px rgba(16,61,44,.06);height:auto;min-height:76px;padding:12px clamp(16px,5vw,72px);gap:18px}
+.brand{font-weight:600;white-space:nowrap}.brand b{color:var(--neh-leaf)}
+header nav{gap:clamp(10px,1.6vw,22px)}header nav a{font-size:12px;white-space:nowrap}
+.neh-topline{background:var(--neh-forest);color:#e7f0e7;padding:9px 5%;text-align:center;font-size:11px;letter-spacing:1.1px}
+.neh-hero-banner{width:100%;overflow:hidden;background:#e9f4e8}.neh-hero-banner img{display:block;width:100%;height:auto;max-height:470px;object-fit:contain}
+.neh-intro{max-width:1200px;margin:auto;padding:56px 24px 42px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
+.neh-eyebrow{color:var(--neh-leaf);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.neh-intro h1{font:clamp(36px,5.2vw,64px)/1.08 'Playfair Display',Georgia,serif;color:var(--neh-forest);margin:14px 0 18px;max-width:780px}
+.neh-intro p{color:#627267;line-height:1.8;font-size:16px;max-width:720px;margin:0}
+.neh-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.neh-hero-actions .button{padding:15px 20px;border-radius:5px}.neh-secondary{background:white!important;color:var(--neh-forest)!important;border:1px solid #b9cbbd}
+.neh-side-note{background:var(--neh-paper);border:1px solid #e3e9df;border-radius:12px;padding:24px}
+.neh-side-note strong{display:block;font:23px 'Playfair Display',Georgia,serif;color:var(--neh-forest);margin-bottom:8px}
+.neh-side-note p{font-size:13px;line-height:1.7;margin:0}
+.neh-trust-strip{border-top:1px solid #e7ece5;border-bottom:1px solid #e7ece5;background:#fbfcf9}
+.neh-trust-inner{max-width:1200px;margin:auto;padding:19px 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.neh-trust-inner span{font-size:12px;color:#52665a;font-weight:600}
+.neh-section{max-width:1200px;margin:auto;padding:66px 24px}
+.neh-section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px;flex-wrap:wrap}
+.neh-section-head small{color:var(--neh-leaf);font-size:11px;font-weight:700;letter-spacing:2px}
+.neh-section-head h2{font:clamp(29px,3.8vw,42px) 'Playfair Display',Georgia,serif;color:var(--neh-forest);margin:9px 0 0}
+.neh-section-head p{max-width:500px;color:#69776e;line-height:1.7;font-size:13px;margin:0}
+.neh-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.neh-core-card{position:relative;display:flex;gap:18px;align-items:flex-start;padding:25px;border:1px solid #e0e8df;border-radius:10px;background:white;min-height:180px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.neh-core-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(16,61,44,.09);border-color:#b8cdb9}
+.neh-core-icon{flex:0 0 48px;height:48px;border-radius:12px;background:#edf4eb;display:grid;place-items:center;font-size:23px}
+.neh-core-card small{color:#829181;font-weight:700;letter-spacing:1.5px;font-size:10px}
+.neh-core-card h3{font:23px 'Playfair Display',Georgia,serif;color:var(--neh-forest);margin:7px 0}
+.neh-core-card p{font-size:13px;color:#657469;line-height:1.7;margin:0 0 14px}
+.neh-core-card b{font-size:12px;color:var(--neh-leaf)}
+.neh-tools{background:var(--neh-paper);border-top:1px solid #e8ede6;border-bottom:1px solid #e8ede6}
+.neh-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.neh-tool{background:white;border:1px solid #e2e9df;border-radius:8px;padding:19px;min-height:138px}
+.neh-tool span{font-size:19px}.neh-tool h3{font-size:15px;color:var(--neh-forest);margin:12px 0 6px}.neh-tool p{font-size:12px;line-height:1.6;color:#6c796f;margin:0}
+.neh-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:step}
+.neh-step{padding:20px 18px;border-left:2px solid var(--neh-gold);background:#fbfcf9}
+.neh-step strong{font:26px 'Playfair Display',Georgia,serif;color:var(--neh-leaf)}
+.neh-step h3{font-size:15px;color:var(--neh-forest);margin:10px 0 7px}.neh-step p{font-size:12px;line-height:1.7;color:#68766c;margin:0}
+.neh-cta{background:var(--neh-forest);color:white;padding:52px 24px}
+.neh-cta-inner{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:25px;flex-wrap:wrap}
+.neh-cta h2{font:clamp(28px,4vw,42px) 'Playfair Display',Georgia,serif;margin:0 0 9px}.neh-cta p{color:#d2e0d4;margin:0;font-size:14px;line-height:1.7}
+.neh-cta .button{background:var(--neh-gold);color:#1d3828;padding:16px 22px;border-radius:5px}
+footer{padding:38px clamp(20px,6vw,80px);background:#0b2d21}
+footer b{letter-spacing:1.5px}
+.neh-disclaimer{font-size:11px;color:#829087;line-height:1.6;margin-top:18px}
+@media(max-width:850px){.neh-intro{grid-template-columns:1fr;padding-top:38px}.neh-side-note{max-width:none}.neh-tool-grid{grid-template-columns:repeat(2,1fr)}.neh-steps{grid-template-columns:repeat(2,1fr)}header{position:relative;flex-wrap:wrap}header nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap;padding:8px 0}}
+@media(max-width:600px){.neh-hero-banner img{max-height:none}.neh-intro{padding:30px 18px}.neh-intro h1{font-size:39px}.neh-intro p{font-size:14px}.neh-trust-inner{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:13px}.neh-section{padding:45px 18px}.neh-core-grid{grid-template-columns:1fr}.neh-core-card{padding:20px;min-height:0}.neh-tool-grid{grid-template-columns:1fr 1fr}.neh-steps{grid-template-columns:1fr 1fr}.neh-step{padding:16px 13px}.neh-cta{padding:40px 20px}header .button{font-size:11px;padding:12px 13px}}
+@media(max-width:380px){.neh-tool-grid,.neh-steps{grid-template-columns:1fr}.neh-core-card{gap:12px}.neh-core-icon{flex-basis:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="neh-topline">WEST SUMATRA, INDONESIA · LOCAL EXCELLENCE · GLOBAL OPPORTUNITY</div>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav aria-label="Main navigation"><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="producers.html">Suppliers</a><a href="buyer-catalog.html">Buyer Catalog</a><a href="export-intelligence.html">Trade Data</a><a href="supply-chain.html">Tracking</a></nav><a class="button" href="buyer.html">Request a quote ↗</a></header>
+<section class="neh-hero-banner" aria-label="Nusantara Export Hub original regional export banner"><img src="assets/Nusantara_ From Nature to Global Markets (1).png" alt="Original Nusantara Export Hub panorama featuring West Sumatra heritage, agricultural products and global shipping" fetchpriority="high"></section>
+<main>
+<section class="neh-intro"><div><div class="neh-eyebrow">Integrated export gateway · West Sumatra</div><h1>From local excellence to global markets.</h1><p>Nusantara Export Hub brings regional producers, export-ready products, buyer enquiries and supply-chain visibility into one connected platform — making it easier to discover, evaluate and connect with Indonesian suppliers.</p><div class="neh-hero-actions"><a class="button" href="buyer-catalog.html">Explore export products ↗</a><a class="button neh-secondary" href="producer-register.html">Join as a supplier</a></div></div><aside class="neh-side-note"><strong>One regional gateway. A world of opportunity.</strong><p>Start with a region, discover its producers and products, then connect through a structured request for quotation. Supplier credentials and commercial details should be reviewed before any transaction.</p></aside></section>
+<div class="neh-trust-strip"><div class="neh-trust-inner"><span>🌿 Regional product discovery</span><span>✓ Supplier review workflow</span><span>🌏 International buyer enquiries</span><span>↗ Shipment visibility</span></div></div>
+<section class="neh-section"><div class="neh-section-head"><div><small>THE EXPORT ECOSYSTEM</small><h2>Everything connected, from origin to buyer.</h2></div><p>Four connected capabilities designed to reduce discovery friction and make regional sourcing more transparent.</p></div>
+<div class="neh-core-grid">
+<a class="neh-core-card" href="regional-map.html"><div class="neh-core-icon">🗺️</div><div><small>02 · REGIONAL INTELLIGENCE</small><h3>Interactive Regional Export Map</h3><p>Explore West Sumatra's regencies and cities, then navigate toward production clusters, supplier locations and featured products as verified records become available.</p><b>Explore the regional map →</b></div></a>
+<a class="neh-core-card" href="producers.html"><div class="neh-core-icon">🏭</div><div><small>03 · SUPPLIER NETWORK</small><h3>Verified Supplier Ecosystem</h3><p>Discover supplier profiles, review status, production capacity, facilities, certifications and supporting documents.</p><b>Discover suppliers →</b></div></a>
+<a class="neh-core-card" href="admin.html"><div class="neh-core-icon">✦</div><div><small>04 · MATCHING WORKSPACE</small><h3>Buyer–Supplier Matching</h3><p>Support RFQ review and supplier recommendations using product relevance, quantity, region, capacity and buyer requirements, with human verification.</p><b>Open matching workspace →</b></div></a>
+<a class="neh-core-card" href="buyer.html"><div class="neh-core-icon">🌐</div><div><small>05 · BUYER EXPERIENCE</small><h3>Buyer Command Center</h3><p>Submit sourcing requests, retain an RFQ reference and follow request status through a structured buyer-facing workflow.</p><b>Open buyer desk →</b></div></a>
+</div></section>
+<section class="neh-tools"><div class="neh-section"><div class="neh-section-head"><div><small>PLATFORM TOOLS</small><h2>Practical tools for every stage.</h2></div><p>One entry point for producers, buyers and export operations teams.</p></div><div class="neh-tool-grid">
+<a class="neh-tool" href="marketplace.html"><span>🛍️</span><h3>Export Marketplace</h3><p>Browse published products and supplier offers.</p></a>
+<a class="neh-tool" href="producer-register.html"><span>🧾</span><h3>Supplier Registration</h3><p>Submit a business profile for review.</p></a>
+<a class="neh-tool" href="product-submit.html"><span>📦</span><h3>Product Submission</h3><p>Submit product specifications for catalog review.</p></a>
+<a class="neh-tool" href="buyer-catalog.html"><span>🔎</span><h3>Buyer Product Search</h3><p>Search by product, category, region and HS code.</p></a>
+<a class="neh-tool" href="buyer.html#buyer-rfq"><span>📨</span><h3>Request for Quotation</h3><p>Send quantity, specification and delivery requirements.</p></a>
+<a class="neh-tool" href="export-intelligence.html"><span>📊</span><h3>Export Intelligence</h3><p>Explore trade indicators and regional context.</p></a>
+<a class="neh-tool" href="supply-chain.html"><span>🚢</span><h3>Supply Chain Tracker</h3><p>Follow published shipment milestones with a tracking code.</p></a>
+<a class="neh-tool" href="admin.html"><span>⚙️</span><h3>Operations Workspace</h3><p>Review suppliers, products, RFQs and shipments.</p></a>
+</div></div></section>
+<section class="neh-section"><div class="neh-section-head"><div><small>HOW IT WORKS</small><h2>A clearer path to sourcing.</h2></div><p>A guided journey from regional discovery to supplier introduction.</p></div><div class="neh-steps">
+<div class="neh-step"><strong>01</strong><h3>Discover</h3><p>Explore regions, products and supplier profiles.</p></div>
+<div class="neh-step"><strong>02</strong><h3>Evaluate</h3><p>Review business details, capacity claims and supporting documents.</p></div>
+<div class="neh-step"><strong>03</strong><h3>Request</h3><p>Send a structured RFQ with quantity, specifications and destination.</p></div>
+<div class="neh-step"><strong>04</strong><h3>Connect & track</h3><p>Coordinate supplier introductions and follow available shipment milestones.</p></div>
+</div><p class="neh-disclaimer">Platform note: supplier verification, product availability, certifications, matching recommendations and shipment events depend on submitted records and administrative checks. A listing or match recommendation is not a guarantee of stock, compliance, export clearance or transaction completion.</p></section>
+<section class="neh-cta"><div class="neh-cta-inner"><div><h2>Bring your next sourcing opportunity closer.</h2><p>Connect with the Nusantara Export Hub trade desk and share what your business needs.</p></div><a class="button" href="buyer.html">Start a buyer enquiry ↗</a></div></section>
+</main>
+<footer><div><b>NUSANTARA EXPORT HUB</b><p>From West Sumatra to the world.</p></div><div><a href="index.html">Home</a> · <a href="buyer.html">Buyer desk</a> · <a href="producers.html">Supplier network</a> · <a href="admin.html">Operations</a></div><p>© <span id="year">2026</span> Nusantara Export Hub</p></footer>
+</body></html>
