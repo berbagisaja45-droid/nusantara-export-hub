@@ -3,6 +3,8 @@ const KEY="sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u";
 const ENDPOINT=SUPABASE_URL+"/functions/v1/admin-api";
 const MATCHING_ENDPOINT=SUPABASE_URL+"/functions/v1/rfq-matching";
 const PRODUCT_CATALOG_ENDPOINT=SUPABASE_URL+"/functions/v1/product-catalog";
+const SUPPLY_CHAIN_ENDPOINT=SUPABASE_URL+"/functions/v1/supply-chain-api";
+let supplyShipments=[];
 let accessToken=null;
 let rfqRecords=[];
 let productRecords=[];
@@ -288,8 +290,89 @@ async function showMatches(rfq, row, button){
 }
 $("rfq-search").addEventListener("input",renderRfqs);
 $("rfq-status-filter").addEventListener("change",renderRfqs);
-$("tab-producers").addEventListener("click",()=>{ $("producer-panel").classList.remove("hidden");$("rfq-panel").classList.add("hidden");$("product-panel").classList.add("hidden");$("tab-producers").classList.add("active");$("tab-rfqs").classList.remove("active");$("tab-products").classList.remove("active");});
-$("tab-rfqs").addEventListener("click",()=>{ $("rfq-panel").classList.remove("hidden");$("producer-panel").classList.add("hidden");$("product-panel").classList.add("hidden");$("tab-rfqs").classList.add("active");$("tab-producers").classList.remove("active");$("tab-products").classList.remove("active");loadRfqs();});
-$("tab-products").addEventListener("click",()=>{ $("product-panel").classList.remove("hidden");$("producer-panel").classList.add("hidden");$("rfq-panel").classList.add("hidden");$("tab-products").classList.add("active");$("tab-producers").classList.remove("active");$("tab-rfqs").classList.remove("active");loadProducts();});
-$("refresh").addEventListener("click",()=>Promise.all([loadProducers(),loadRfqs(),$("product-panel").classList.contains("hidden")?Promise.resolve():loadProducts()]));
+$("tab-producers").addEventListener("click",()=>{ $("supply-panel").classList.add("hidden");$("producer-panel").classList.remove("hidden");$("rfq-panel").classList.add("hidden");$("product-panel").classList.add("hidden");$("tab-producers").classList.add("active");$("tab-rfqs").classList.remove("active");$("tab-products").classList.remove("active");});
+$("tab-rfqs").addEventListener("click",()=>{ $("supply-panel").classList.add("hidden");$("rfq-panel").classList.remove("hidden");$("producer-panel").classList.add("hidden");$("product-panel").classList.add("hidden");$("tab-rfqs").classList.add("active");$("tab-producers").classList.remove("active");$("tab-products").classList.remove("active");loadRfqs();});
+$("tab-products").addEventListener("click",()=>{ $("supply-panel").classList.add("hidden");$("product-panel").classList.remove("hidden");$("producer-panel").classList.add("hidden");$("rfq-panel").classList.add("hidden");$("tab-products").classList.add("active");$("tab-producers").classList.remove("active");$("tab-rfqs").classList.remove("active");loadProducts();});
+$("refresh").addEventListener("click",()=>Promise.all([loadProducers(),loadRfqs(),$("product-panel").classList.contains("hidden")?Promise.resolve():loadProducts(),$("supply-panel").classList.contains("hidden")?Promise.resolve():loadSupplyShipments()]));
 $("logout").addEventListener("click",()=>{accessToken=null;$("dashboard").classList.add("hidden");$("login-panel").classList.remove("hidden");$("login-form").reset();note("login-note","Signed out.");});
+
+
+async function supplyApi(method="GET",body=null){
+ const r=await fetch(SUPPLY_CHAIN_ENDPOINT,{method,headers:{apikey:KEY,Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Supply Chain request failed.");return j;
+}
+const supplyStageNames={sourcing:"Sourcing",collection:"Collection",processing:"Processing",quality_check:"Quality check",warehouse:"Warehouse",export_documents:"Export documents",customs:"Customs",in_transit:"In transit",arrived:"Arrived",delivered:"Delivered",exception:"Exception"};
+function updateSupplySummary(){
+ $("kpi-supply-total").textContent=String(supplyShipments.length);
+ $("kpi-supply-progress").textContent=String(supplyShipments.filter(s=>s.shipment_status==="in_progress").length);
+ $("kpi-supply-transit").textContent=String(supplyShipments.filter(s=>s.current_stage==="in_transit").length);
+ $("kpi-supply-completed").textContent=String(supplyShipments.filter(s=>s.shipment_status==="completed").length);
+}
+function renderSupplyShipments(){
+ const rows=$("supply-rows");rows.replaceChildren();
+ const query=($("supply-search").value||"").trim().toLowerCase();
+ const filtered=supplyShipments.filter(s=>[s.tracking_code,s.product_name,s.producer_name,s.origin_regency_city,s.destination_country,s.batch_code].filter(Boolean).join(" ").toLowerCase().includes(query));
+ filtered.forEach(s=>{
+  const tr=document.createElement("tr");
+  const code=document.createElement("td"),strong=document.createElement("strong");strong.className="supply-code";strong.textContent=s.tracking_code;code.appendChild(strong);tr.appendChild(code);
+  addCell(tr,[s.product_name,s.producer_name].filter(Boolean).join(" · "));
+  addCell(tr,[s.origin_regency_city||"Indonesia",s.destination_country].join(" → "));
+  addCell(tr,[s.quantity,s.unit].filter(Boolean).join(" "));
+  addCell(tr,supplyStageNames[s.current_stage]||s.current_stage);
+  addCell(tr,(s.shipment_status||"in_progress").replaceAll("_"," "));
+  addCell(tr,s.estimated_arrival?new Date(s.estimated_arrival+"T00:00:00").toLocaleDateString():"—");
+  const td=document.createElement("td");
+  const link=document.createElement("a");link.className="button match-button";link.target="_blank";link.rel="noopener noreferrer";link.href="supply-chain.html?code="+encodeURIComponent(s.tracking_code);link.textContent="Open tracking";td.appendChild(link);
+  const copy=document.createElement("button");copy.type="button";copy.className="button secondary match-button";copy.style.marginTop="5px";copy.textContent="Copy link";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(new URL(link.href,window.location.href).href);copy.textContent="Copied";}catch{copy.textContent="Copy unavailable";}});
+  td.appendChild(document.createElement("br"));td.appendChild(copy);tr.appendChild(td);rows.appendChild(tr);
+ });
+ if(!filtered.length){const tr=document.createElement("tr"),td=addCell(tr,"No shipments match this search.");td.colSpan=8;rows.appendChild(tr);}
+ $("supply-result-count").textContent=filtered.length+" of "+supplyShipments.length+" shipment(s) shown.";
+ const select=$("supply-event-shipment"),chosen=select.value;select.replaceChildren();
+ const blank=document.createElement("option");blank.value="";blank.textContent="Select shipment";select.appendChild(blank);
+ supplyShipments.forEach(s=>{const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.tracking_code+" — "+s.product_name+" → "+s.destination_country;select.appendChild(opt);});
+ if(supplyShipments.some(s=>s.id===chosen))select.value=chosen;
+}
+async function loadSupplyShipments(){
+ note("admin-note","Loading supply chain shipments...");
+ try{const j=await supplyApi("GET");supplyShipments=j.shipments||[];updateSupplySummary();renderSupplyShipments();note("admin-note",supplyShipments.length+" shipment(s) loaded.");}
+ catch(err){note("admin-note","Supply Chain: "+err.message);$("supply-result-count").textContent="Could not load shipment records.";}
+}
+$("supply-create-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]");
+ if(!form.reportValidity())return;button.disabled=true;button.textContent="Creating...";
+ $("supply-create-note").textContent="Saving shipment...";
+ try{
+  const data=Object.fromEntries(new FormData(form).entries());
+  const result=await supplyApi("POST",{action:"create_shipment",...data});
+  const code=result.shipment.tracking_code;
+  $("supply-create-note").replaceChildren(document.createTextNode("Shipment saved. Tracking code: "));
+  const strong=document.createElement("strong");strong.className="supply-code";strong.textContent=code;$("supply-create-note").appendChild(strong);
+  const link=document.createElement("a");link.href=result.tracking_url;link.target="_blank";link.rel="noopener noreferrer";link.className="button";link.style.marginLeft="10px";link.textContent="Open buyer tracking";$("supply-create-note").appendChild(link);
+  form.reset();await loadSupplyShipments();
+ }catch(err){$("supply-create-note").textContent="Could not create shipment: "+err.message;}
+ finally{button.disabled=false;button.textContent="Create shipment & generate tracking code";}
+});
+$("supply-event-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]");
+ if(!form.reportValidity())return;button.disabled=true;button.textContent="Saving...";
+ $("supply-event-note").textContent="Saving shipment milestone...";
+ try{
+  const data=Object.fromEntries(new FormData(form).entries());
+  data.is_public=form.elements.is_public.checked;
+  if(data.occurred_at)data.occurred_at=new Date(data.occurred_at).toISOString();
+  const r=await supplyApi("POST",{action:"add_event",...data});
+  $("supply-event-note").textContent="Milestone saved: "+(supplyStageNames[r.event.stage]||r.event.stage)+". Shipment status updated.";
+  const publicToggle=form.elements.is_public.checked;form.reset();form.elements.is_public.checked=publicToggle;await loadSupplyShipments();
+ }catch(err){$("supply-event-note").textContent="Could not save milestone: "+err.message;}
+ finally{button.disabled=false;button.textContent="Save shipment milestone";}
+});
+$("supply-search").addEventListener("input",renderSupplyShipments);
+$("supply-refresh").addEventListener("click",loadSupplyShipments);
+$("tab-supply").addEventListener("click",()=>{
+ $("supply-panel").classList.remove("hidden");
+ ["producer-panel","rfq-panel","product-panel"].forEach(id=>$(id).classList.add("hidden"));
+ ["tab-producers","tab-rfqs","tab-products"].forEach(id=>$(id).classList.remove("active"));
+ $("tab-supply").classList.add("active");loadSupplyShipments();
+});
