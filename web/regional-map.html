@@ -11,14 +11,14 @@
  const API='https://www.emsifa.com/api-wilayah-indonesia/v2';
  const map=L.map('regional-map').setView([-0.65,100.65],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
- let regions=[], activeLayer=null, layers=[];
+ let regions=[], activeLayer=null, markers=L.layerGroup().addTo(map);
  const list=document.getElementById('region-list'), status=document.getElementById('map-status'), search=document.getElementById('region-search');
  const setStatus=t=>status.textContent=t;
  function renderList(){
   const q=search.value.trim().toLocaleLowerCase('id');
   list.replaceChildren();
   regions.filter(r=>r.name.toLocaleLowerCase('id').includes(q)).forEach(r=>{
-   const b=document.createElement('button');b.type='button';b.className='map-region'+(activeLayer&&activeLayer.code===r.code?' active':'');
+   const b=document.createElement('button');b.type='button';b.className='map-region'+(activeLayer&&activeLayer.code===r.id?' active':'');
    b.innerHTML='<span></span>';b.querySelector('span').textContent=r.name;
    const sm=document.createElement('small');sm.textContent='Kabupaten/Kota · Sumatera Barat';b.appendChild(sm);
    b.addEventListener('click',()=>selectRegion(r));list.appendChild(b);
@@ -27,22 +27,24 @@
  async function selectRegion(r){
   setStatus('Memuat batas wilayah '+r.name+'...');
   try{
-   const res=await fetch(API+'/paths/'+encodeURIComponent(r.code)+'.json');
+   if(!r.has_path)throw new Error('No boundary available');
+   const res=await fetch(API+'/paths/'+encodeURIComponent(r.id)+'.json');
    if(!res.ok)throw new Error('Boundary '+res.status);
-   const geo=await res.json();
+   const payload=await res.json();const geo=payload.data||payload;
    if(activeLayer)map.removeLayer(activeLayer);
    activeLayer=L.geoJSON(geo,{style:{color:'#1e5039',weight:2,fillColor:'#d49b36',fillOpacity:.23}});
    activeLayer.addTo(map);map.fitBounds(activeLayer.getBounds(),{padding:[18,18]});
-   activeLayer.code=r.code;renderList();
-   setStatus(r.name+' dipilih. Batas wilayah berhasil dimuat. Data sentra/produsen akan ditambahkan dari registri terverifikasi.');
+   activeLayer.code=r.id;renderList();
+   setStatus(r.name+' dipilih. Batas administratif berhasil dimuat. Titik pusat wilayah bukan lokasi sentra produksi.');
   }catch(e){setStatus('Batas wilayah '+r.name+' belum dapat dimuat dari layanan geospasial. Coba pilih wilayah lain atau muat ulang.');}
  }
  async function init(){
   try{
    const res=await fetch(API+'/regencies/13.json');if(!res.ok)throw new Error('Regions '+res.status);
-   regions=await res.json();
+   const payload=await res.json();regions=payload.data||payload;
    regions.sort((a,b)=>a.name.localeCompare(b.name,'id'));
-   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat dari API wilayah Indonesia. Pilih wilayah untuk melihat poligonnya.');
+   regions.forEach(r=>{if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng))){const m=L.circleMarker([Number(r.lat),Number(r.lng)],{radius:5,color:'#1e5039',weight:1,fillColor:'#477956',fillOpacity:.9}).bindPopup('<b>'+r.name+'</b><br>Pusat administratif wilayah<br><small>Bukan titik sentra produksi</small>');m.addTo(markers);}});
+   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat dari API wilayah Indonesia. Titik pada peta menunjukkan pusat administratif, bukan lokasi produsen. Pilih wilayah untuk melihat batasnya.');
    if(regions.length)selectRegion(regions[0]);
   }catch(e){setStatus('Daftar wilayah belum dapat diambil. Periksa koneksi internet lalu muat ulang halaman.');list.innerHTML='<p>Layanan data wilayah sementara tidak tersedia.</p>';}
  }
