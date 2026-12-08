@@ -235,15 +235,44 @@ async function loadVerifiedProducers() {
       target.appendChild(empty);
       return;
     }
-    records.forEach(p => {
-      const card = document.createElement("article");
-      card.className = "verified-producer-card";
-      const name = document.createElement("h3"); name.textContent = p.business_name;
-      const region = document.createElement("small"); region.textContent = p.regency_city;
-      const desc = document.createElement("p"); desc.textContent = p.description || "Local producer from West Sumatra.";
-      card.append(name, region, desc);
-      target.appendChild(card);
-    });
+    const search = document.getElementById("producer-search");
+    const regionFilter = document.getElementById("producer-region-filter");
+    const count = document.getElementById("producer-result-count");
+    if (regionFilter) {
+      const regions = [...new Set(records.map(p => (p.regency_city || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      regionFilter.replaceChildren(new Option("All regencies and cities", ""));
+      regions.forEach(region => regionFilter.add(new Option(region, region)));
+    }
+    const render = () => {
+      const q = (search?.value || "").trim().toLocaleLowerCase();
+      const selectedRegion = regionFilter?.value || "";
+      const filtered = records.filter(p =>
+        (!selectedRegion || p.regency_city === selectedRegion) &&
+        (!q || [p.business_name, p.regency_city, p.description].some(v => String(v || "").toLocaleLowerCase().includes(q)))
+      );
+      target.replaceChildren();
+      if (count) count.textContent = filtered.length + " of " + records.length + " verified suppliers";
+      if (!filtered.length) {
+        const empty = document.createElement("p");
+        empty.className = "catalog-empty";
+        empty.textContent = "No verified suppliers match these filters. Try another keyword or region.";
+        target.appendChild(empty);
+        return;
+      }
+      filtered.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "verified-producer-card";
+        const name = document.createElement("h3"); name.textContent = p.business_name || "Verified producer";
+        const region = document.createElement("small"); region.textContent = p.regency_city || "West Sumatra";
+        const desc = document.createElement("p"); desc.textContent = p.description || "Producer profile approved for publication.";
+        const status = document.createElement("span"); status.className = "product-tag"; status.textContent = "Verified supplier";
+        card.append(status, name, region, desc);
+        target.appendChild(card);
+      });
+    };
+    search?.addEventListener("input", render);
+    regionFilter?.addEventListener("change", render);
+    render();
   } catch (error) {
     const msg = document.createElement("p");
     msg.textContent = "Supplier directory is temporarily unavailable.";
