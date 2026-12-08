@@ -30,7 +30,9 @@ async function productCatalogApi(method="GET",body=null){
  if(!r.ok)throw new Error(j.error||"Product catalog request failed");
  return j;
 }
-function updateOverviewSummary(){\n $("kpi-overview-producers").textContent=String(producerRecords.length);\n $("kpi-overview-verified").textContent=String(producerRecords.filter(p=>p.verification_status==="verified").length);\n $("kpi-overview-products").textContent=String(productRecords.length);\n $("kpi-overview-published").textContent=String(productRecords.filter(p=>p.publication_status==="published").length);\n $("kpi-overview-active-rfqs").textContent=String(rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length);\n $("kpi-overview-shipments").textContent=supplyShipments.length?String(supplyShipments.filter(s=>s.shipment_status==="in_progress").length):String(supplyShipments.length);\n}\n\nfunction updateProductSummary(){
+const overviewLoaded={producers:false,products:false,rfqs:false,shipments:false};
+function overviewValue(id,value,loaded){$(id).textContent=loaded?String(value):"—";}
+function updateOverviewSummary(){\n overviewValue("kpi-overview-producers",producerRecords.length,overviewLoaded.producers);\n overviewValue("kpi-overview-verified",producerRecords.filter(p=>p.verification_status==="verified").length,overviewLoaded.producers);\n overviewValue("kpi-overview-products",productRecords.length,overviewLoaded.products);\n overviewValue("kpi-overview-published",productRecords.filter(p=>p.publication_status==="published").length,overviewLoaded.products);\n overviewValue("kpi-overview-active-rfqs",rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length,overviewLoaded.rfqs);\n overviewValue("kpi-overview-shipments",supplyShipments.filter(s=>s.shipment_status==="in_progress").length,overviewLoaded.shipments);\n}\n\nfunction updateProductSummary(){
  $("kpi-product-total").textContent=String(productRecords.length);
  $("kpi-product-pending").textContent=String(productRecords.filter(p=>p.publication_status==="pending").length);
  $("kpi-product-published").textContent=String(productRecords.filter(p=>p.publication_status==="published").length);
@@ -99,7 +101,7 @@ async function loadProducts(){
   productRecords=result.products||[];
   updateProductSummary();renderProducts();
   note("admin-note",productRecords.length+" product catalog record(s) loaded from Supabase.");
- }catch(err){note("admin-note","Product catalog: "+err.message);}
+ }catch(err){overviewLoaded.products=false;updateOverviewSummary();note("admin-note","Product catalog: "+err.message);}
 }
 async function updateProductStatus(id,status,select){
  select.disabled=true;
@@ -120,7 +122,8 @@ $("login-form").addEventListener("submit",async e=>{
  try{
   const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:f.get("email"),password:f.get("password")})});
   const j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||j.error_description||"Sign in failed");
-  accessToken=j.access_token;await Promise.all([loadProducers(),loadRfqs(),loadProducts(),loadSupplyShipments()]);\n  updateOverviewSummary();
+  accessToken=j.access_token;await Promise.all([loadProducers(),loadRfqs(),loadProducts(),loadSupplyShipments()]);
+  updateOverviewSummary();
   $("login-panel").classList.add("hidden");$("dashboard").classList.remove("hidden");
  }catch(err){note("login-note",err.message);}
 });
@@ -145,7 +148,7 @@ $("forgot-password-link").addEventListener("click",async e=>{
 function addCell(tr,value,cls=""){const td=document.createElement("td");td.textContent=value??"—";if(cls)td.className=cls;tr.appendChild(td);return td;}
 async function loadProducers(){
  note("admin-note","Loading producer records...");
- try{const j=await api();producerRecords=j.producers||[];updateOverviewSummary();const rows=$("producer-rows");rows.replaceChildren();
+ try{const j=await api();producerRecords=j.producers||[];overviewLoaded.producers=true;updateOverviewSummary();const rows=$("producer-rows");rows.replaceChildren();
   for(const p of j.producers||[]){const tr=document.createElement("tr");
    [p.business_name,p.regency_city,[p.contact_person,p.email||p.phone_whatsapp].filter(Boolean).join(" · "),p.description,p.verification_status||"pending"].forEach((v,i)=>addCell(tr,v,i===4?"status":""));
    const td=document.createElement("td"),actions=document.createElement("div");actions.className="admin-actions";
@@ -153,7 +156,7 @@ async function loadProducers(){
    td.appendChild(actions);tr.appendChild(td);rows.appendChild(tr);
   }
   note("admin-note",(j.producers||[]).length+" producer record(s) loaded.");
- }catch(err){note("admin-note",err.message);}
+ }catch(err){overviewLoaded.producers=false;updateOverviewSummary();note("admin-note",err.message);}
 }
 async function reviewProducer(id,status){if(!confirm("Change producer status to "+status+"?"))return;try{await api("POST",{id,status});await loadProducers();}catch(err){note("admin-note",err.message);}}
 function updateRfqSummary(){
@@ -227,7 +230,7 @@ async function loadRfqs(){
   const j=await api("GET",null,"rfqs");rfqRecords=j.rfqs||[];
   updateRfqSummary();renderRfqs();
   note("admin-note",rfqRecords.length+" buyer RFQ record(s) loaded from Supabase.");
- }catch(err){note("admin-note","RFQ: "+err.message);}
+ }catch(err){overviewLoaded.rfqs=false;updateOverviewSummary();note("admin-note","RFQ: "+err.message);}
 }
 async function updateRfq(id,status,select){
  select.disabled=true;
@@ -336,8 +339,8 @@ function renderSupplyShipments(){
 }
 async function loadSupplyShipments(){
  note("admin-note","Loading supply chain shipments...");
- try{const j=await supplyApi("GET");supplyShipments=j.shipments||[];updateSupplySummary();updateOverviewSummary();renderSupplyShipments();note("admin-note",supplyShipments.length+" shipment(s) loaded.");}
- catch(err){note("admin-note","Supply Chain: "+err.message);$("supply-result-count").textContent="Could not load shipment records.";}
+ try{const j=await supplyApi("GET");supplyShipments=j.shipments||[];overviewLoaded.shipments=true;updateSupplySummary();updateOverviewSummary();renderSupplyShipments();note("admin-note",supplyShipments.length+" shipment(s) loaded.");}
+ catch(err){overviewLoaded.shipments=false;updateOverviewSummary();note("admin-note","Supply Chain: "+err.message);$("supply-result-count").textContent="Could not load shipment records.";}
 }
 $("supply-create-form").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]");
