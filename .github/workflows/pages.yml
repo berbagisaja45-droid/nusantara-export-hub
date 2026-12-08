@@ -19,6 +19,14 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Validate admin JavaScript syntax
+        run: node --check web/admin.js
+      - name: Verify required dashboard assets
+        run: |
+          test -f web/index.html
+          test -f web/admin.html
+          test -f web/admin.js
+          test -f web/assets/nusantara-west-sumatra-export-banner.svg
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
