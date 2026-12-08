@@ -1,18 +1,20 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Peta interaktif kabupaten/kota dan sentra produksi Sumatera Barat"><title>Regional Export Map · Nusantara Export Hub</title><link rel="stylesheet" href="styles.css?v=20261208-map"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
-.map-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;margin-top:22px}.map-side{border:1px solid #dfe7dc;border-radius:8px;padding:18px;background:#fff}.map-side label{display:grid;gap:7px;font-size:12px;font-weight:bold}.map-side select,.map-side input{width:100%;padding:11px;border:1px solid #d8e0d5;border-radius:4px;background:#fff;font:14px Arial}.map-list{display:grid;gap:8px;margin-top:14px;max-height:440px;overflow:auto}.map-region{border:1px solid #e3e8e0;background:#fff;padding:11px;border-radius:5px;text-align:left;cursor:pointer;color:#354638}.map-region.active{border-color:#1e5039;background:#eef5e9;color:#1e5039;font-weight:bold}.map-region small{display:block;color:#71816f;margin-top:4px;font-weight:normal}.map-canvas{min-height:560px;border:1px solid #dfe7dc;border-radius:8px;overflow:hidden;background:#edf1e8}#regional-map{height:560px;width:100%}.map-status{font-size:12px;line-height:1.6;color:#69776e;margin-top:12px}.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#526456;margin-top:12px}.map-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#477956;margin-right:6px}.map-legend span:nth-child(2):before{background:#d49b36}.map-note{padding:12px;background:#fff8e8;border-left:3px solid #b48a35;font-size:12px;line-height:1.6;margin-top:14px}@media(max-width:760px){.map-layout{grid-template-columns:1fr}.map-canvas,#regional-map{min-height:420px;height:420px}.map-list{max-height:240px}}
+.map-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;margin-top:22px}.map-side{border:1px solid #dfe7dc;border-radius:8px;padding:18px;background:#fff}.map-side label{display:grid;gap:7px;font-size:12px;font-weight:bold}.map-side select,.map-side input{width:100%;padding:11px;border:1px solid #d8e0d5;border-radius:4px;background:#fff;font:14px Arial}.map-list{display:grid;gap:8px;margin-top:14px;max-height:440px;overflow:auto}.map-region{border:1px solid #e3e8e0;background:#fff;padding:11px;border-radius:5px;text-align:left;cursor:pointer;color:#354638}.map-region.active{border-color:#1e5039;background:#eef5e9;color:#1e5039;font-weight:bold}.map-region small{display:block;color:#71816f;margin-top:4px;font-weight:normal}.map-region em{display:block;color:#2c6a48;font-size:11px;font-style:normal;margin-top:5px;font-weight:700}.map-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.map-metric{background:#f4f7f1;padding:10px;border-radius:5px}.map-metric strong{display:block;color:#1e5039;font:22px Georgia}.map-metric small{color:#6b796e;font-size:10px}.map-canvas{min-height:560px;border:1px solid #dfe7dc;border-radius:8px;overflow:hidden;background:#edf1e8}#regional-map{height:560px;width:100%}.map-status{font-size:12px;line-height:1.6;color:#69776e;margin-top:12px}.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#526456;margin-top:12px}.map-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#477956;margin-right:6px}.map-legend span:nth-child(2):before{background:#d49b36}.map-note{padding:12px;background:#fff8e8;border-left:3px solid #b48a35;font-size:12px;line-height:1.6;margin-top:14px}@media(max-width:760px){.map-layout{grid-template-columns:1fr}.map-canvas,#regional-map{min-height:420px;height:420px}.map-list{max-height:240px}}
 </style></head><body>
 <header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="producers.html">Producers</a><a href="buyer.html">Buyer RFQ</a><a href="admin.html">Admin</a></nav><a class="button" href="buyer.html">Request a quote</a></header>
 <section class="v2-hero"><div><small>02 · REGIONAL EXPORT INTELLIGENCE</small><h1 style="font:clamp(32px,4vw,46px) Georgia;color:#164d35;margin:12px 0">Interactive Regional Export Map</h1><p>Peta kabupaten/kota Sumatera Barat sebagai pintu masuk untuk menelusuri sentra produksi, produsen, dan produk unggulan.</p></div></section>
-<main class="v2-wrap"><div class="map-layout"><aside class="map-side"><label for="region-search">Cari kabupaten/kota</label><input id="region-search" type="search" placeholder="Ketik nama wilayah..."><div id="region-list" class="map-list" aria-live="polite"><p>Memuat daftar wilayah...</p></div><div class="map-legend"><span>Batas wilayah</span><span>Wilayah terpilih</span></div><p id="map-status" class="map-status" role="status">Menghubungkan ke sumber data batas wilayah...</p><div class="map-note">Peta batas administratif merupakan lapisan referensi. Titik sentra produksi dan lokasi pemasok akan ditampilkan setelah koordinat dan profilnya tersedia serta diverifikasi. Peta ini bukan dasar penetapan batas hukum.</div></aside><section class="map-canvas"><div id="regional-map" role="img" aria-label="Peta interaktif kabupaten dan kota di Sumatera Barat"></div></section></div></main>
+<main class="v2-wrap"><div class="map-layout"><aside class="map-side"><label for="region-search">Cari kabupaten/kota</label><input id="region-search" type="search" placeholder="Ketik nama wilayah..."><div class="map-metrics"><div class="map-metric"><strong id="supplier-total">—</strong><small>Produsen terverifikasi</small></div><div class="map-metric"><strong id="product-total">—</strong><small>Produk terpublikasi</small></div></div><div id="region-list" class="map-list" aria-live="polite"><p>Memuat daftar wilayah...</p></div><div class="map-legend"><span>Batas wilayah</span><span>Wilayah terpilih</span></div><p id="map-status" class="map-status" role="status">Menghubungkan ke sumber data batas wilayah...</p><div class="map-note">Peta batas administratif merupakan lapisan referensi. Titik sentra produksi dan lokasi pemasok akan ditampilkan setelah koordinat dan profilnya tersedia serta diverifikasi. Peta ini bukan dasar penetapan batas hukum.</div></aside><section class="map-canvas"><div id="regional-map" role="img" aria-label="Peta interaktif kabupaten dan kota di Sumatera Barat"></div></section></div></main>
 <footer><div><b>NUSANTARA EXPORT HUB</b><p>Connecting local producers to global markets.</p></div><a href="index.html">Kembali ke dashboard</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (function(){
  const API='https://www.emsifa.com/api-wilayah-indonesia/v2';
  const map=L.map('regional-map').setView([-0.65,100.65],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
- let regions=[], activeLayer=null, markers=L.layerGroup().addTo(map);
+ let regions=[], activeLayer=null, markers=L.layerGroup().addTo(map), supplierStats=new Map(), productStats=new Map();
  const list=document.getElementById('region-list'), status=document.getElementById('map-status'), search=document.getElementById('region-search');
+ const SUPABASE='https://qbvbiaiwlgldxbnkpoyz.supabase.co', KEY='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
+ const norm=s=>String(s||'').toLocaleLowerCase('id').replace(/^kabupaten\\s+|^kota\\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();
  const setStatus=t=>status.textContent=t;
  function renderList(){
   const q=search.value.trim().toLocaleLowerCase('id');
@@ -21,6 +23,7 @@
    const b=document.createElement('button');b.type='button';b.className='map-region'+(activeLayer&&activeLayer.code===r.id?' active':'');
    b.innerHTML='<span></span>';b.querySelector('span').textContent=r.name;
    const sm=document.createElement('small');sm.textContent='Kabupaten/Kota · Sumatera Barat';b.appendChild(sm);
+   const em=document.createElement('em');em.textContent=(supplierStats.get(norm(r.name))||0)+' verified supplier · '+(productStats.get(norm(r.name))||0)+' published product';b.appendChild(em);
    b.addEventListener('click',()=>selectRegion(r));list.appendChild(b);
   });
  }
@@ -35,16 +38,30 @@
    activeLayer=L.geoJSON(geo,{style:{color:'#1e5039',weight:2,fillColor:'#d49b36',fillOpacity:.23}});
    activeLayer.addTo(map);map.fitBounds(activeLayer.getBounds(),{padding:[18,18]});
    activeLayer.code=r.id;renderList();
-   setStatus(r.name+' dipilih. Batas administratif berhasil dimuat. Titik pusat wilayah bukan lokasi sentra produksi.');
+   setStatus(r.name+' dipilih. '+(supplierStats.get(norm(r.name))||0)+' verified supplier dan '+(productStats.get(norm(r.name))||0)+' published product tercatat untuk wilayah ini. Titik peta tetap menunjukkan pusat administratif, bukan alamat usaha.');
   }catch(e){setStatus('Batas wilayah '+r.name+' belum dapat dimuat dari layanan geospasial. Coba pilih wilayah lain atau muat ulang.');}
+ }
+ async function loadRegionalRecords(){
+  const headers={apikey:KEY};
+  const [p,s]=await Promise.all([
+   fetch(SUPABASE+'/rest/v1/producers?select=id,regency_city&verification_status=eq.verified',{headers}),
+   fetch(SUPABASE+'/rest/v1/products?select=id,origin_regency_city&publication_status=eq.published',{headers})
+  ]);
+  if(!p.ok||!s.ok)throw new Error('Public directory data is not available');
+  const producers=await p.json(), products=await s.json();
+  producers.forEach(x=>{const k=norm(x.regency_city);if(k)supplierStats.set(k,(supplierStats.get(k)||0)+1);});
+  products.forEach(x=>{const k=norm(x.origin_regency_city);if(k)productStats.set(k,(productStats.get(k)||0)+1);});
+  document.getElementById('supplier-total').textContent=producers.length;
+  document.getElementById('product-total').textContent=products.length;
  }
  async function init(){
   try{
+   try{await loadRegionalRecords();}catch(e){document.getElementById('supplier-total').textContent='—';document.getElementById('product-total').textContent='—';setStatus('Data direktori belum dapat diakses. Peta wilayah tetap tersedia; statistik pemasok akan muncul setelah akses data publik diaktifkan.');}
    const res=await fetch(API+'/regencies/13.json');if(!res.ok)throw new Error('Regions '+res.status);
    const payload=await res.json();regions=payload.data||payload;
    regions.sort((a,b)=>a.name.localeCompare(b.name,'id'));
    regions.forEach(r=>{if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng))){const m=L.circleMarker([Number(r.lat),Number(r.lng)],{radius:5,color:'#1e5039',weight:1,fillColor:'#477956',fillOpacity:.9}).bindPopup('<b>'+r.name+'</b><br>Pusat administratif wilayah<br><small>Bukan titik sentra produksi</small>');m.addTo(markers);}});
-   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat dari API wilayah Indonesia. Titik pada peta menunjukkan pusat administratif, bukan lokasi produsen. Pilih wilayah untuk melihat batasnya.');
+   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat. Statistik pemasok dan produk bersumber dari rekaman terpublikasi; titik peta menunjukkan pusat administratif, bukan lokasi produsen. Pilih wilayah untuk melihat batasnya.');
    if(regions.length)selectRegion(regions[0]);
   }catch(e){setStatus('Daftar wilayah belum dapat diambil. Periksa koneksi internet lalu muat ulang halaman.');list.innerHTML='<p>Layanan data wilayah sementara tidak tersedia.</p>';}
  }
