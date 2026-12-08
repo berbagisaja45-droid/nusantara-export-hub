@@ -34,8 +34,10 @@ const overviewLoaded={producers:false,products:false,rfqs:false,shipments:false}
 function overviewValue(id,value,loaded){$(id).textContent=loaded?String(value):"—";}
 function updateOverviewSummary(){
  overviewValue("kpi-overview-producers",producerRecords.length,overviewLoaded.producers);
- overviewValue("kpi-overview-verified",producerRecords.filter(p=>p.verification_status==="verified").length,overviewLoaded.producers);\n overviewValue("kpi-overview-products",productRecords.length,overviewLoaded.products);
- overviewValue("kpi-overview-published",productRecords.filter(p=>p.publication_status==="published").length,overviewLoaded.products);\n overviewValue("kpi-overview-active-rfqs",rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length,overviewLoaded.rfqs);
+ overviewValue("kpi-overview-verified",producerRecords.filter(p=>p.verification_status==="verified").length,overviewLoaded.producers);
+ overviewValue("kpi-overview-products",productRecords.length,overviewLoaded.products);
+ overviewValue("kpi-overview-published",productRecords.filter(p=>p.publication_status==="published").length,overviewLoaded.products);
+ overviewValue("kpi-overview-active-rfqs",rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length,overviewLoaded.rfqs);
  overviewValue("kpi-overview-shipments",supplyShipments.filter(s=>s.shipment_status==="in_progress").length,overviewLoaded.shipments);
 }
 
