@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Transparent export-readiness indicators for published Indonesian products and verified suppliers."><title>Export Readiness Intelligence · Nusantara Export Hub</title><link rel="stylesheet" href="styles.css?v=20261209-readiness"><style>
+:root{--ink:#183b2b;--muted:#617166;--line:#dce5dc;--gold:#bd8a32;--paper:#f7f8f3}
+body{background:var(--paper);color:#24352b}header{position:sticky;top:0;z-index:10}main{max-width:1180px;margin:auto;padding:28px 20px 70px}.hero{padding:40px 0 30px;display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:center}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:11px;font-weight:800;color:#9a702b}.hero h1{font:clamp(36px,5vw,58px) Georgia;color:var(--ink);line-height:1.04;margin:12px 0}.hero p{color:var(--muted);line-height:1.7;max-width:680px}.hero-panel,.metric,.product-card,.method{background:white;border:1px solid var(--line);border-radius:16px;padding:20px}.hero-panel strong{display:block;font:40px Georgia;color:var(--ink)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 28px}.metric strong{display:block;font:30px Georgia;color:var(--ink)}.metric span{font-size:12px;color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.toolbar input,.toolbar select{padding:12px;border:1px solid #cbd7cb;border-radius:9px;background:white;min-width:190px;font:inherit}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product-card h3{font:22px Georgia;color:var(--ink);margin:8px 0}.product-card p{font-size:14px;line-height:1.5;color:var(--muted)}.tag{display:inline-block;padding:5px 9px;border-radius:30px;background:#edf3eb;color:#315c3e;font-size:11px;font-weight:800}.scoreline{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}.score{font:28px Georgia;color:var(--ink)}.bar{height:8px;background:#e8eee7;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:#547c59}.details{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}.method{margin-top:28px}.method h2{font:28px Georgia;color:var(--ink)}.method ul{padding-left:20px;color:var(--muted);line-height:1.8}.notice{border-left:3px solid var(--gold);padding:12px 15px;background:#fff8e9;color:#64502d;font-size:13px;line-height:1.6;margin-top:16px}.empty{background:white;padding:22px;border-radius:12px;color:var(--muted)}footer{margin-top:40px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.toolbar>*{width:100%}}
+</style></head><body>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="producers.html">Producers</a><a href="buyer.html">Buyer RFQ</a><a href="admin.html">Admin</a></nav><a class="button" href="buyer.html">Request a quote</a></header>
+<main><section class="hero"><div><div class="eyebrow">Trade intelligence · Supplier quality</div><h1>Export Readiness Intelligence</h1><p>A transparent view of how complete published product information is for buyer evaluation. Explore verified-supplier catalog products, identify missing trade details and prioritize improvements before entering export discussions.</p></div><aside class="hero-panel"><span class="eyebrow">Data integrity first</span><strong>Evidence-led</strong><p>Scores are calculated from fields actually present in the public catalog. Missing information lowers completeness; no certificates, capacity or compliance status are assumed.</p></aside></section>
+<section class="metrics"><div class="metric"><strong id="total-products">—</strong><span>Published catalog products</span></div><div class="metric"><strong id="average-score">—</strong><span>Average information completeness</span></div><div class="metric"><strong id="needs-work">—</strong><span>Products below 70 points</span></div></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Search product, supplier or region"><select id="region"><option value="">All regions</option></select><select id="sort"><option value="score-desc">Highest readiness first</option><option value="score-asc">Lowest readiness first</option><option value="name">Product name A–Z</option></select></div>
+<section id="products" class="grid" aria-live="polite"><p class="empty">Loading published product records…</p></section>
+<section class="method"><h2>How the indicator works</h2><p>Maximum 100 points per published product. This is a catalog-information completeness indicator, not an official export certification, audit, product-quality rating or guarantee of buyer acceptance.</p><ul><li>Verified supplier relationship: 20 points (the public query only returns products linked to verified suppliers).</li><li>Product description: 10 points.</li><li>HS Code supplied: 15 points.</li><li>Minimum order quantity (MOQ): 10 points.</li><li>Monthly capacity supplied: 15 points.</li><li>Indicative price supplied: 10 points.</li><li>Product specifications supplied: 10 points.</li><li>Certification information declared: 10 points. This records a declaration only; certificates are not independently validated by this indicator.</li></ul><div class="notice"><b>Important:</b> A high score does not mean a product is legally cleared for export. Buyers and suppliers must independently verify certificates, testing, labeling, origin, customs classification, destination-market rules, logistics and commercial terms.</div><p id="data-status" class="details" role="status">Connecting to the published Supabase catalog…</p></section></main>
+<footer><div><b>NUSANTARA EXPORT HUB</b><p>Connecting local producers to global markets.</p></div><a href="index.html">Back to home</a></footer>
+<script>
+(function(){
+const URL='https://qbvbiaiwlgldxbnkpoyz.supabase.co',KEY='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
+const el=id=>document.getElementById(id);let rows=[];
+const has=v=>v!==null&&v!==undefined&&String(v).trim()!=='';
+function evaluate(p){
+ const checks=[
+  ['Verified supplier',20,!!(p.producers&&p.producers.business_name)],
+  ['Description',10,has(p.description)],
+  ['HS Code',15,has(p.hs_code)],
+  ['MOQ',10,has(p.moq)],
+  ['Monthly capacity',15,has(p.monthly_capacity)],
+  ['Indicative price',10,has(p.indicative_price)],
+  ['Specifications',10,!!(p.specifications&&Object.keys(p.specifications).length)],
+  ['Certification declared',10,Array.isArray(p.certifications)&&p.certifications.length>0]
+ ];
+ return {score:checks.reduce((s,x)=>s+(x[2]?x[1]:0),0),checks};
+}
+function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=el('search').value.trim().toLocaleLowerCase(),r=el('region').value,sort=el('sort').value;
+ let data=rows.filter(p=>(!r||(p.origin_regency_city||p.producers?.regency_city||'')===r)&&(!q||[p.name,p.producers?.business_name,p.origin_regency_city,p.description].some(v=>String(v||'').toLocaleLowerCase().includes(q))));
+ data.sort((a,b)=>sort==='name'?String(a.name).localeCompare(String(b.name)):sort==='score-asc'?evaluate(a).score-evaluate(b).score:evaluate(b).score-evaluate(a).score);
+ const target=el('products');target.replaceChildren();
+ if(!data.length){const p=document.createElement('p');p.className='empty';p.textContent='No published products match these filters.';target.append(p);return;}
+ data.forEach(p=>{
+  const ev=evaluate(p),card=document.createElement('article');card.className='product-card';
+  const region=p.origin_regency_city||p.producers?.regency_city||'Origin not specified';
+  const missing=ev.checks.filter(x=>!x[2]).map(x=>x[0]);
+  card.innerHTML='<span class="tag">Verified supplier · Published product</span><h3>'+safe(p.name)+'</h3><p>'+safe(p.producers?.business_name||'Verified supplier')+' · '+safe(region)+'</p><div class="scoreline"><span>Information completeness</span><strong class="score">'+ev.score+'/100</strong></div><div class="bar" role="progressbar" aria-valuenow="'+ev.score+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+ev.score+'%"></span></div><div class="details"><b>Present:</b> '+ev.checks.filter(x=>x[2]).map(x=>safe(x[0])).join(', ')+'<br><b>To improve:</b> '+(missing.length?missing.map(safe).join(', '):'No missing fields in this indicator')+'</div>';
+  target.append(card);
+ });
+}
+async function init(){
+ try{
+  const query='id,name,description,origin_regency_city,hs_code,moq,monthly_capacity,indicative_price,specifications,certifications,producers(business_name,regency_city)';
+  const res=await fetch(URL+'/rest/v1/products?select='+encodeURIComponent(query)+'&publication_status=eq.published&order=name.asc',{headers:{apikey:KEY}});
+  if(!res.ok)throw new Error('Catalog request returned '+res.status);
+  rows=await res.json();
+  el('total-products').textContent=rows.length;
+  const scores=rows.map(p=>evaluate(p).score);
+  el('average-score').textContent=rows.length?Math.round(scores.reduce((a,b)=>a+b,0)/rows.length)+'/100':'—';
+  el('needs-work').textContent=scores.filter(s=>s<70).length;
+  [...new Set(rows.map(p=>p.origin_regency_city||p.producers?.regency_city).filter(Boolean))].sort().forEach(v=>el('region').add(new Option(v,v)));
+  el('data-status').textContent='Loaded '+rows.length+' published catalog records from Supabase. Scores reflect current field completeness and update when published records change.';
+  render();
+ }catch(e){el('data-status').textContent='Live catalog data is unavailable: '+e.message+'. No scores or totals are fabricated.';el('products').innerHTML='<p class="empty">The live export-readiness view cannot load until public catalog access is available.</p>';}
+}
+['search','region','sort'].forEach(id=>el(id).addEventListener(id==='search'?'input':'change',render));init();
+})();
+</script></body></html>
