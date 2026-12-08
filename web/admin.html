@@ -57,6 +57,14 @@
 <section id="dashboard" class="hidden">
 <div class="admin-top"><div><h2 style="margin-bottom:4px">Operations dashboard</h2><small>Producer verification · Buyer RFQ pipeline</small></div><div><button id="refresh" class="button secondary">Refresh data</button> <button id="logout" class="button">Sign out</button></div></div>
 <p id="admin-note" class="admin-note" role="status"></p>
+<div class="admin-kpis" aria-label="Export operations overview">
+ <div><small>Producer records</small><strong id="kpi-overview-producers">—</strong></div>
+ <div><small>Verified producers</small><strong id="kpi-overview-verified">—</strong></div>
+ <div><small>Product submissions</small><strong id="kpi-overview-products">—</strong></div>
+ <div><small>Published products</small><strong id="kpi-overview-published">—</strong></div>
+ <div><small>Active buyer RFQs</small><strong id="kpi-overview-active-rfqs">—</strong></div>
+ <div><small>Shipments in progress</small><strong id="kpi-overview-shipments">—</strong></div>
+</div>
 <div class="admin-kpis" aria-label="Buyer request pipeline summary">
  <div><small>Total requests</small><strong id="kpi-rfq-total">0</strong></div>
  <div><small>New</small><strong id="kpi-rfq-new">0</strong></div>
