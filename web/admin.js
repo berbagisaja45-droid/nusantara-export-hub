@@ -4,7 +4,7 @@ const ENDPOINT=SUPABASE_URL+"/functions/v1/admin-api";
 const MATCHING_ENDPOINT=SUPABASE_URL+"/functions/v1/rfq-matching";
 const PRODUCT_CATALOG_ENDPOINT=SUPABASE_URL+"/functions/v1/product-catalog";
 const SUPPLY_CHAIN_ENDPOINT=SUPABASE_URL+"/functions/v1/supply-chain-api";
-let supplyShipments=[];
+let supplyShipments=[];\nlet producerRecords=[];
 let accessToken=null;
 let rfqRecords=[];
 let productRecords=[];
@@ -30,7 +30,7 @@ async function productCatalogApi(method="GET",body=null){
  if(!r.ok)throw new Error(j.error||"Product catalog request failed");
  return j;
 }
-function updateProductSummary(){
+function updateOverviewSummary(){\n $("kpi-overview-producers").textContent=String(producerRecords.length);\n $("kpi-overview-verified").textContent=String(producerRecords.filter(p=>p.verification_status==="verified").length);\n $("kpi-overview-products").textContent=String(productRecords.length);\n $("kpi-overview-published").textContent=String(productRecords.filter(p=>p.publication_status==="published").length);\n $("kpi-overview-active-rfqs").textContent=String(rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length);\n $("kpi-overview-shipments").textContent=supplyShipments.length?String(supplyShipments.filter(s=>s.shipment_status==="in_progress").length):String(supplyShipments.length);\n}\n\nfunction updateProductSummary(){
  $("kpi-product-total").textContent=String(productRecords.length);
  $("kpi-product-pending").textContent=String(productRecords.filter(p=>p.publication_status==="pending").length);
  $("kpi-product-published").textContent=String(productRecords.filter(p=>p.publication_status==="published").length);
@@ -120,7 +120,7 @@ $("login-form").addEventListener("submit",async e=>{
  try{
   const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:f.get("email"),password:f.get("password")})});
   const j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||j.error_description||"Sign in failed");
-  accessToken=j.access_token;await Promise.all([loadProducers(),loadRfqs()]);
+  accessToken=j.access_token;await Promise.all([loadProducers(),loadRfqs(),loadProducts(),loadSupplyShipments()]);\n  updateOverviewSummary();
   $("login-panel").classList.add("hidden");$("dashboard").classList.remove("hidden");
  }catch(err){note("login-note",err.message);}
 });
@@ -145,7 +145,7 @@ $("forgot-password-link").addEventListener("click",async e=>{
 function addCell(tr,value,cls=""){const td=document.createElement("td");td.textContent=value??"—";if(cls)td.className=cls;tr.appendChild(td);return td;}
 async function loadProducers(){
  note("admin-note","Loading producer records...");
- try{const j=await api();const rows=$("producer-rows");rows.replaceChildren();
+ try{const j=await api();producerRecords=j.producers||[];updateOverviewSummary();const rows=$("producer-rows");rows.replaceChildren();
   for(const p of j.producers||[]){const tr=document.createElement("tr");
    [p.business_name,p.regency_city,[p.contact_person,p.email||p.phone_whatsapp].filter(Boolean).join(" · "),p.description,p.verification_status||"pending"].forEach((v,i)=>addCell(tr,v,i===4?"status":""));
    const td=document.createElement("td"),actions=document.createElement("div");actions.className="admin-actions";
@@ -336,7 +336,7 @@ function renderSupplyShipments(){
 }
 async function loadSupplyShipments(){
  note("admin-note","Loading supply chain shipments...");
- try{const j=await supplyApi("GET");supplyShipments=j.shipments||[];updateSupplySummary();renderSupplyShipments();note("admin-note",supplyShipments.length+" shipment(s) loaded.");}
+ try{const j=await supplyApi("GET");supplyShipments=j.shipments||[];updateSupplySummary();updateOverviewSummary();renderSupplyShipments();note("admin-note",supplyShipments.length+" shipment(s) loaded.");}
  catch(err){note("admin-note","Supply Chain: "+err.message);$("supply-result-count").textContent="Could not load shipment records.";}
 }
 $("supply-create-form").addEventListener("submit",async e=>{
