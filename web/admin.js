@@ -32,7 +32,14 @@ async function productCatalogApi(method="GET",body=null){
 }
 const overviewLoaded={producers:false,products:false,rfqs:false,shipments:false};
 function overviewValue(id,value,loaded){$(id).textContent=loaded?String(value):"—";}
-function updateOverviewSummary(){\n overviewValue("kpi-overview-producers",producerRecords.length,overviewLoaded.producers);\n overviewValue("kpi-overview-verified",producerRecords.filter(p=>p.verification_status==="verified").length,overviewLoaded.producers);\n overviewValue("kpi-overview-products",productRecords.length,overviewLoaded.products);\n overviewValue("kpi-overview-published",productRecords.filter(p=>p.publication_status==="published").length,overviewLoaded.products);\n overviewValue("kpi-overview-active-rfqs",rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length,overviewLoaded.rfqs);\n overviewValue("kpi-overview-shipments",supplyShipments.filter(s=>s.shipment_status==="in_progress").length,overviewLoaded.shipments);\n}\n\nfunction updateProductSummary(){
+function updateOverviewSummary(){
+ overviewValue("kpi-overview-producers",producerRecords.length,overviewLoaded.producers);
+ overviewValue("kpi-overview-verified",producerRecords.filter(p=>p.verification_status==="verified").length,overviewLoaded.producers);\n overviewValue("kpi-overview-products",productRecords.length,overviewLoaded.products);
+ overviewValue("kpi-overview-published",productRecords.filter(p=>p.publication_status==="published").length,overviewLoaded.products);\n overviewValue("kpi-overview-active-rfqs",rfqRecords.filter(q=>["new","reviewing","matched","introduced"].includes(q.status)).length,overviewLoaded.rfqs);
+ overviewValue("kpi-overview-shipments",supplyShipments.filter(s=>s.shipment_status==="in_progress").length,overviewLoaded.shipments);
+}
+
+function updateProductSummary(){
  $("kpi-product-total").textContent=String(productRecords.length);
  $("kpi-product-pending").textContent=String(productRecords.filter(p=>p.publication_status==="pending").length);
  $("kpi-product-published").textContent=String(productRecords.filter(p=>p.publication_status==="published").length);
@@ -98,8 +105,8 @@ function renderProducts(){
 async function loadProducts(){
  try{
   const result=await productCatalogApi("GET");
-  productRecords=result.products||[];
-  updateProductSummary();renderProducts();
+  productRecords=result.products||[];overviewLoaded.products=true;
+  updateProductSummary();updateOverviewSummary();renderProducts();
   note("admin-note",productRecords.length+" product catalog record(s) loaded from Supabase.");
  }catch(err){overviewLoaded.products=false;updateOverviewSummary();note("admin-note","Product catalog: "+err.message);}
 }
@@ -227,8 +234,8 @@ function renderRfqs(){
 }
 async function loadRfqs(){
  try{
-  const j=await api("GET",null,"rfqs");rfqRecords=j.rfqs||[];
-  updateRfqSummary();renderRfqs();
+  const j=await api("GET",null,"rfqs");rfqRecords=j.rfqs||[];overviewLoaded.rfqs=true;
+  updateRfqSummary();updateOverviewSummary();renderRfqs();
   note("admin-note",rfqRecords.length+" buyer RFQ record(s) loaded from Supabase.");
  }catch(err){overviewLoaded.rfqs=false;updateOverviewSummary();note("admin-note","RFQ: "+err.message);}
 }
