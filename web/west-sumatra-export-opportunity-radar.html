@@ -73,6 +73,15 @@ a{color:var(--l)}footer{padding:32px 5%;background:#0b2d21;color:#fff}
 <p class="note">Stabilitas adalah ukuran sensitivitas terhadap tiga set bobot, bukan probabilitas sukses atau validasi eksternal. Prioritas yang stabil lintas skenario lebih robust terhadap perubahan preferensi, tetapi tetap bergantung pada kualitas dan cakupan data.</p>
 </section>
 
+<section class="panel" id="decision-brief">
+<h2>10. Export decision brief</h2>
+<p class="muted">Susun ringkasan keputusan untuk satu produk berdasarkan hasil radar aktif. Brief memuat angka, cakupan bukti, profil pemasok, dan batasan agar hasil penyaringan tidak disalahartikan sebagai kepastian transaksi.</p>
+<div class="field"><label for="briefProduct">Produk untuk decision brief</label><select id="briefProduct" disabled><option>Jalankan radar terlebih dahulu</option></select></div>
+<div class="field" style="margin-top:12px"><label for="briefNotes">Catatan analis / langkah tindak lanjut</label><textarea id="briefNotes" rows="3" placeholder="Contoh: verifikasi HS revision, tarif resmi, kapasitas pemasok, dan buyer sebelum negosiasi."></textarea></div>
+<button class="btn" id="generateBrief" type="button" disabled>Generate & unduh decision brief</button>
+<div class="status" id="briefStatus">Brief akan dibuat dari hasil analisis yang sedang aktif.</div>
+<p class="note">Dokumen ini adalah ringkasan analitis berbasis dataset yang diunggah, bukan rekomendasi investasi, jaminan permintaan, validasi buyer, atau pengganti pemeriksaan kepatuhan resmi.</p>
+</section>
 <section class="panel" id="provenance-ledger">
 <h2>9. Data provenance & decision audit ledger</h2>
 <p class="muted">Jejak audit lokal untuk merekam asal file, kualitas dataset, ruang lingkup analisis, bobot, dan waktu keputusan. Ledger ini berjalan di browser saat halaman terbuka; tidak mengirim atau menyimpan data ke server.</p>
@@ -130,15 +139,15 @@ function renderReadiness(){
  const readiness=(capacity+cert+logistics)/15*100;
  const barrier=100-((Math.min(tariff,30)/30*60)+(ntm/5*40));
  const confidencePct=confidence/5*100;
- const top=lastRanking&&lastRanking.length?lastRanking[0].score:null;
+ const selected=lastRanking&&lastRanking.length?lastRanking.find(x=>x.product===$id('product').value):null;const top=selected?selected.score:null;
  const adjusted=top===null||top===undefined?null:top*(0.7+0.3*readiness/100)*(0.7+0.3*barrier/100);
  $id('supplierReadinessScore').textContent=readiness.toFixed(1)+'/100';
  $id('tradeBarrierScore').textContent=barrier.toFixed(1)+'/100';
  $id('evidenceConfidenceScore').textContent=confidencePct.toFixed(1)+'/100';
- $id('adjustedOpportunityScore').textContent=adjusted===null?'Jalankan radar dahulu':adjusted.toFixed(1)+'/100';
+ $id('adjustedOpportunityScore').textContent=adjusted===null?'Pilih produk & jalankan radar':adjusted.toFixed(1)+'/100';
  const note=$id('evidenceNote').value.trim();
  $id('readinessStatus').className='status'+(confidence<3||!note?' warn':'');
- $id('readinessStatus').textContent='Penilaian diterapkan sebagai input manual. '+(!note?'Catatan sumber/tanggal belum diisi. ':'')+(confidence<3?'Keyakinan bukti rendah; jangan gunakan sebagai dasar keputusan final. ':'')+'Readiness '+readiness.toFixed(1)+'; market-access '+barrier.toFixed(1)+'.';
+ $id('readinessStatus').textContent='Penilaian diterapkan sebagai input manual. '+(!note?'Catatan sumber/tanggal belum diisi. ':'')+(confidence<3?'Keyakinan bukti rendah; jangan gunakan sebagai dasar keputusan final. ':'')+'Produk '+($id('product').value||'belum dipilih')+'; readiness '+readiness.toFixed(1)+'; market-access '+barrier.toFixed(1)+'.';
  readinessApplied=true;
 }
 $id('applyReadiness').addEventListener('click',renderReadiness);
@@ -194,6 +203,70 @@ $id('applyReadiness').addEventListener('click',renderReadiness);
   const rows=[['timestamp_utc','event','scope','status'].join(',')];
   events.slice().reverse().forEach(e=>rows.push([csv(e.time),csv(e.type),csv(e.scope),csv(e.status)].join(',')));
   download('nusantara-export-hub-audit-ledger.csv',rows.join('\n'));
+ });
+})();
+</script>
+<script>
+(function(){
+ const $b=id=>document.getElementById(id);
+ const escText=v=>String(v??'—');
+ function syncBrief(){
+  const select=$b('briefProduct');
+  if(!Array.isArray(lastRanking)||!lastRanking.length){select.disabled=true;$b('generateBrief').disabled=true;return;}
+  select.innerHTML=lastRanking.map(x=>'<option value="'+String(x.product).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">'+String(x.product).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
+  select.disabled=false;$b('generateBrief').disabled=false;
+ }
+ $b('run').addEventListener('click',()=>setTimeout(syncBrief,0));
+ $b('product').addEventListener('change',()=>{if($b('briefProduct').options.length)$b('briefProduct').value=$b('product').value;});
+ $b('briefProduct').addEventListener('change',()=>{$b('product').value=$b('briefProduct').value;$b('product').dispatchEvent(new Event('change'));});
+ $b('generateBrief').addEventListener('click',()=>{
+  const p=lastProfiles||{},x=(lastRanking||[]).find(v=>v.product===$b('briefProduct').value);
+  if(!x){$b('briefStatus').className='status error';$b('briefStatus').textContent='Produk tidak ditemukan pada hasil analisis aktif.';return;}
+  const suppliers=(x.items||[]).slice(0,10).map((v,i)=>(i+1)+'. '+v.name+' | USD '+Number(v.value).toLocaleString('en-US')+' | share '+(v.share*100).toFixed(2)+'%');
+  const lines=[
+   'NUSANTARA EXPORT HUB — EXPORT DECISION BRIEF',
+   'Generated (UTC): '+new Date().toISOString(),
+   '',
+   'ANALYSIS SCOPE',
+   'Exporter: '+escText(p.ex),
+   'Destination: '+escText(p.dest),
+   'Assessment year: '+escText(p.year),
+   'Product / HS code: '+escText(x.product),
+   'Rows in uploaded dataset: '+(Array.isArray(data)?data.length:0),
+   '',
+   'OPPORTUNITY EVIDENCE',
+   'Opportunity score: '+(Number.isFinite(x.score)?x.score.toFixed(2):'N/A')+'/100',
+   'Evidence coverage: '+(Number.isFinite(x.coverage)?(x.coverage*100).toFixed(2):'N/A')+'%',
+   'RCA: '+(Number.isFinite(x.rca)?x.rca.toFixed(4):'Not available / not enabled'),
+   'Import CAGR: '+(Number.isFinite(x.growth)?(x.growth*100).toFixed(2)+'%':'Not available'),
+   'Destination import value (USD): '+(Number(x.demand)||0).toLocaleString('en-US'),
+   'Trade complementarity index: '+(Number.isFinite(x.tci)?x.tci.toFixed(2):'N/A'),
+   'Supplier HHI: '+(Number.isFinite(x.hhi)?x.hhi.toFixed(2):'Not available'),
+   'Exporter share in destination: '+(Number.isFinite(x.exporterShare)?(x.exporterShare*100).toFixed(2)+'%':'Not identified in detailed supplier rows'),
+   '',
+   'TOP SUPPLIERS (destination import partner detail)',
+   ...(suppliers.length?suppliers:['No detailed supplier partner rows available.']),
+   '',
+   'DATA QUALITY & LIMITATIONS',
+   'Calendar-year gaps in selected destination import series: '+((p.gaps&&p.gaps.length)?p.gaps.join(', '):'None detected by the current year-presence check'),
+   'Duplicate keys detected at upload: '+(p.duplicateKeys??'Not recorded'),
+   'World export coverage: '+($b('worldCoverage').checked?'User-declared; not independently verified':'Not declared; RCA disabled'),
+   'The score is a screening index, not a probability of export success.',
+   'The browser does not independently authenticate source files, buyer identities, tariffs, NTM, certification, or supplier capacity.',
+   '',
+   'ANALYST NOTES & NEXT ACTIONS',
+   $b('briefNotes').value.trim()||'No analyst notes supplied.',
+   '',
+   'MANDATORY VALIDATION BEFORE COMMERCIAL COMMITMENT',
+   '1. Confirm HS code and nomenclature revision for exporter and destination.',
+   '2. Verify tariff, rules of origin, SPS/TBT and import requirements from official sources.',
+   '3. Validate supplier capacity, certification, quality, price, lead time and logistics.',
+   '4. Independently verify buyer identity, demand, payment terms and transaction risk.',
+   '',
+   'This brief reflects only the dataset and manual declarations available in this browser session.'
+  ];
+  download('export-decision-brief-'+String(p.dest||'market').replace(/[^a-z0-9_-]/gi,'_')+'-'+String(x.product).replace(/[^a-z0-9_-]/gi,'_')+'.txt',lines.join('\n'));
+  $b('briefStatus').className='status';$b('briefStatus').textContent='Decision brief berhasil disiapkan dari hasil analisis aktif. Simpan bersama dataset dan bukti sumber.';
  });
 })();
 </script></body></html>
