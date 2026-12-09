@@ -46,6 +46,10 @@ const productParams = new URLSearchParams(window.location.search);
 const selectedProduct = productParams.get("product");
 const selectedHsCode = productParams.get("hs_code");
 const selectedSupplier = productParams.get("supplier");
+const selectedCountry = productParams.get("country");
+const selectedQuantity = productParams.get("quantity");
+if (selectedCountry) form.elements.namedItem("country").value = selectedCountry;
+if (selectedQuantity) form.elements.namedItem("quantity").value = selectedQuantity;
 if (selectedProduct) {
   const productField = form.elements.namedItem("product");
   if (productField) productField.value = selectedProduct;
@@ -53,7 +57,8 @@ if (selectedProduct) {
   if (specificationField && (selectedHsCode || selectedSupplier)) {
     specificationField.value = [
       selectedHsCode ? "HS Code: " + selectedHsCode : "",
-      selectedSupplier ? "Supplier of interest: " + selectedSupplier : ""
+      selectedSupplier ? "Supplier of interest: " + selectedSupplier : "",
+      productParams.get("specification") || ""
     ].filter(Boolean).join("\\n");
   }
   status.textContent = "Product selected: " + selectedProduct + ". Complete the remaining details to submit your quotation request.";
