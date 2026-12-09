@@ -72,6 +72,21 @@ a{color:var(--l)}footer{padding:32px 5%;background:#0b2d21;color:#fff}
 <div class="table-wrap"><table><thead><tr><th>Produk / HS</th><th>Rank balanced</th><th>Rank demand-led</th><th>Rank market-access</th><th>Rata-rata rank</th><th>Rentang rank</th><th>Stabilitas</th></tr></thead><tbody id="robustnessRows"><tr><td colspan="7">Belum dihitung.</td></tr></tbody></table></div>
 <p class="note">Stabilitas adalah ukuran sensitivitas terhadap tiga set bobot, bukan probabilitas sukses atau validasi eksternal. Prioritas yang stabil lintas skenario lebih robust terhadap perubahan preferensi, tetapi tetap bergantung pada kualitas dan cakupan data.</p>
 </section>
+
+<section class="panel" id="provenance-ledger">
+<h2>9. Data provenance & decision audit ledger</h2>
+<p class="muted">Jejak audit lokal untuk merekam asal file, kualitas dataset, ruang lingkup analisis, bobot, dan waktu keputusan. Ledger ini berjalan di browser saat halaman terbuka; tidak mengirim atau menyimpan data ke server.</p>
+<div class="grid">
+<div class="kpi"><small>Dataset terdeteksi</small><strong id="auditDataset">—</strong></div>
+<div class="kpi"><small>Baris valid</small><strong id="auditRows">—</strong></div>
+<div class="kpi"><small>Duplikasi kunci</small><strong id="auditDuplicates">—</strong></div>
+<div class="kpi"><small>Peristiwa audit</small><strong id="auditEvents">0</strong></div>
+</div>
+<div class="status" id="auditStatus">Unggah dataset untuk membuat catatan provenance.</div>
+<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Peristiwa</th><th>Ruang lingkup / bukti</th><th>Status</th></tr></thead><tbody id="auditRowsBody"><tr><td colspan="4">Belum ada catatan.</td></tr></tbody></table></div>
+<button class="btn secondary" id="exportAudit" type="button" disabled>Unduh audit ledger CSV</button>
+<p class="note">Ledger mencatat aktivitas pada sesi browser ini, bukan tanda tangan digital atau bukti bahwa sumber eksternal telah diautentikasi. Simpan CSV bersama dataset dan dokumen sumber untuk jejak audit proyek.</p>
+</section>
 </main><footer><b>NUSANTARA EXPORT HUB</b><p>West Sumatra, Indonesia · Data-led export development</p><a href="index.html">Kembali ke beranda</a></footer>
 <script>
 const $=id=>document.getElementById(id);let data=[],duplicateKeys=0,lastRanking=[],lastProfiles={};const agg=new Set(['world','all','areas','nes','unspecified','other','0']);
@@ -129,4 +144,56 @@ function renderReadiness(){
 $id('applyReadiness').addEventListener('click',renderReadiness);
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+ const $a=id=>document.getElementById(id);
+ const events=[];
+ const stamp=()=>new Date().toISOString();
+ const csv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ function add(type,scope,status){
+  events.unshift({time:stamp(),type,scope,status});
+  render();
+ }
+ function render(){
+  $a('auditEvents').textContent=events.length;
+  $a('auditRowsBody').innerHTML=events.map(e=>'<tr><td>'+new Date(e.time).toLocaleString()+'</td><td>'+e.type+'</td><td>'+e.scope+'</td><td>'+e.status+'</td></tr>').join('')||'<tr><td colspan="4">Belum ada catatan.</td></tr>';
+  $a('exportAudit').disabled=!events.length;
+ }
+ function captureDataset(){
+  if(!Array.isArray(data)||!data.length)return;
+  const file=$a('file').files&&$a('file').files[0];
+  const years=[...new Set(data.map(r=>r.year))].sort((a,b)=>a-b);
+  const reporters=new Set(data.map(r=>r.reporter));
+  const partners=new Set(data.map(r=>r.partner));
+  const products=new Set(data.map(r=>r.product_code));
+  $a('auditDataset').textContent=file?file.name:'Dataset aktif';
+  $a('auditRows').textContent=data.length.toLocaleString();
+  $a('auditDuplicates').textContent=String(duplicateKeys);
+  const scope='File: '+(file?file.name:'tidak diketahui')+'; bytes: '+(file?file.size:'n/a')+'; tahun: '+(years[0]??'—')+'–'+(years.at(-1)??'—')+'; reporter: '+reporters.size+'; partner: '+partners.size+'; produk: '+products.size;
+  add('Dataset loaded',scope,duplicateKeys?'BLOCKED · duplicate keys':'READY · parsed in browser');
+  $a('auditStatus').className='status'+(duplicateKeys?' warn':'');
+  $a('auditStatus').textContent='Provenance tercatat pada sesi ini. Periksa tahun, reporter, partner, produk, dan duplikasi sebelum menjalankan analisis.';
+ }
+ $a('file').addEventListener('change',()=>setTimeout(captureDataset,0));
+ $a('run').addEventListener('click',()=>setTimeout(()=>{
+  if(!lastRanking||!lastRanking.length)return;
+  const w=['wRca','wGrowth','wSize','wTci','wDiversify'].map(id=>$a(id).value).join('/');
+  const p=lastProfiles;
+  add('Opportunity analysis','Exporter: '+p.ex+'; destination: '+p.dest+'; year: '+p.year+'; candidates: '+lastRanking.length+'; weights RCA/Growth/Size/TCI/Diversification: '+w,'COMPLETED · '+(p.gaps&&p.gaps.length?'year gaps: '+p.gaps.join('|'):'no calendar-year gaps detected'));
+ },0));
+ $a('runRobustness').addEventListener('click',()=>setTimeout(()=>{
+  if(lastRanking&&lastRanking.length)add('Robustness test','Three weighting scenarios applied to '+lastRanking.length+' products.','COMPLETED · sensitivity, not external validation');
+ },0));
+ $a('applyReadiness').addEventListener('click',()=>setTimeout(()=>{
+  const note=$a('evidenceNote').value.trim();
+  add('Supplier readiness & barriers','Capacity/certification/logistics, tariff, NTM, confidence; source note: '+(note||'not supplied'),'MANUAL INPUT · requires documentary verification');
+ },0));
+ $a('exportAudit').addEventListener('click',()=>{
+  if(!events.length)return;
+  const rows=[['timestamp_utc','event','scope','status'].join(',')];
+  events.slice().reverse().forEach(e=>rows.push([csv(e.time),csv(e.type),csv(e.scope),csv(e.status)].join(',')));
+  download('nusantara-export-hub-audit-ledger.csv',rows.join('\n'));
+ });
+})();
+</script></body></html>
