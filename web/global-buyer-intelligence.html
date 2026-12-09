@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Global buyer sourcing intelligence for verified Indonesian suppliers and published products."><title>Global Buyer Intelligence · Nusantara Export Hub</title><link rel="stylesheet" href="styles.css?v=20261209-buyerintel"><style>
+:root{--forest:#123e2d;--leaf:#426d4b;--gold:#c69a48;--paper:#f6f8f3;--line:#dfe7dd;--muted:#647268}body{background:var(--paper);color:#26382d}header{position:sticky;top:0;z-index:5}.wrap{max-width:1180px;margin:auto;padding:26px 20px 70px}.hero{padding:38px 0 26px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:800;color:#98702c}.hero h1{font:clamp(36px,5vw,58px)/1.05 Georgia;color:var(--forest);margin:12px 0}.hero p{line-height:1.75;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.panel h2{font:26px Georgia;color:var(--forest);margin:0 0 8px}.searchbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:22px 0}.searchbar input,.searchbar select,.brief input,.brief select,.brief textarea{width:100%;min-width:0;padding:12px;border:1px solid #cbd7cb;border-radius:9px;background:#fff;font:inherit}.count{font-size:13px;color:var(--muted);margin-bottom:12px}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.product-body{padding:16px}.product h3{font:22px Georgia;color:var(--forest);margin:9px 0}.product p{font-size:13px;color:var(--muted);line-height:1.6}.pill{display:inline-block;border-radius:30px;background:#edf3eb;color:#315d3c;font-size:11px;font-weight:800;padding:5px 9px}.product .meta{font-size:12px;line-height:1.8;color:#526357}.product a{display:inline-block;margin-top:12px;color:#285c3d;font-weight:800;font-size:13px}.brief{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.brief label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#42574a}.brief .wide{grid-column:1/-1}.brief button{border:0;cursor:pointer}.notice{background:#fff8e9;border-left:3px solid var(--gold);padding:13px 15px;font-size:13px;line-height:1.6;color:#66512d;margin-top:16px}.empty{padding:24px;background:white;border-radius:12px;color:var(--muted)}@media(max-width:800px){.hero{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.products{grid-template-columns:1fr}.searchbar,.brief{grid-template-columns:1fr}.brief .wide{grid-column:auto}}
+</style></head><body>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="producers.html">Producers</a><a href="export-readiness.html">Export Readiness</a><a href="buyer.html">Buyer RFQ</a></nav><a class="button" href="buyer.html">Request a quote</a></header>
+<main class="wrap"><section class="hero"><div><div class="eyebrow">Global sourcing · Buyer workspace</div><h1>Global Buyer Intelligence</h1><p>Discover export-catalog products connected to verified suppliers, compare trade information and prepare a structured sourcing request. Product visibility is based on published catalog records, not unverified leads.</p></div><aside class="panel"><span class="eyebrow">Buyer assurance</span><h2>Evidence before introduction</h2><p>Review origin, supplier, HS Code, MOQ, capacity and declared certifications where available. Missing fields remain visible so buyers can request clarification.</p></aside></section>
+<section class="panel"><h2>Explore the verified catalog</h2><p style="color:var(--muted);font-size:13px">Search by product, supplier, category, region or HS Code. Use the sourcing brief below to prepare an RFQ for your destination market.</p>
+<div class="searchbar"><input id="q" type="search" placeholder="Product, supplier, HS Code or keyword"><select id="category"><option value="">All categories</option></select><select id="region"><option value="">All origins</option></select></div><div id="count" class="count" aria-live="polite">Loading published catalog…</div><div id="products" class="products"><p class="empty">Connecting to the published catalog…</p></div></section>
+<section class="panel" style="margin-top:22px"><h2>Build a buyer sourcing brief</h2><p style="color:var(--muted);font-size:13px">Create a prefilled RFQ. Your destination-market requirements are buyer-provided and must be checked against official authorities before ordering.</p>
+<form id="brief" class="brief">
+<label>Destination country<input name="country" required maxlength="100" placeholder="e.g. Japan"></label>
+<label>Target product<input name="product" id="brief-product" required maxlength="200" placeholder="Select a product above or type"></label>
+<label>Estimated quantity<input name="quantity" required maxlength="100" placeholder="e.g. 5 metric tons"></label>
+<label>Preferred Incoterms<select name="incoterms"><option value="">Not decided</option><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>CPT</option><option>CIP</option><option>DAP</option><option>DPU</option><option>DDP</option></select></label>
+<label class="wide">Required standards, certificates, packaging or destination rules<textarea name="specification" rows="4" maxlength="4000" placeholder="List buyer requirements; ask for documentary evidence where relevant."></textarea></label>
+<button class="button wide" type="submit">Continue to secure RFQ form ↗</button>
+</form><div class="notice"><b>Compliance boundary:</b> This workspace does not automatically certify import eligibility, tariff rates, customs classification or destination-market compliance. Confirm these with the relevant customs authority, regulator, importer and qualified trade adviser.</div></section></main>
+<footer><b>NUSANTARA EXPORT HUB</b><p>Connecting local producers to global markets.</p><a href="index.html">Back to home</a></footer>
+<script>
+(function(){
+const URL='https://qbvbiaiwlgldxbnkpoyz.supabase.co',KEY='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
+const $=id=>document.getElementById(id);let records=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ const q=$('q').value.trim().toLowerCase(),cat=$('category').value,reg=$('region').value;
+ const items=records.filter(p=>(!cat||p.category===cat)&&(!reg||(p.origin_regency_city||p.producers?.regency_city||'')===reg)&&(!q||[p.name,p.category,p.description,p.hs_code,p.origin_regency_city,p.producers?.business_name].some(v=>String(v||'').toLowerCase().includes(q))));
+ $('count').textContent=items.length+' of '+records.length+' published products · linked to verified suppliers';
+ const target=$('products');target.replaceChildren();
+ if(!items.length){const e=document.createElement('p');e.className='empty';e.textContent='No published products match your search. Try a broader keyword or submit a sourcing request.';target.append(e);return;}
+ items.forEach(p=>{
+  const supplier=p.producers||{},origin=p.origin_regency_city||supplier.regency_city||'Origin not specified';
+  const card=document.createElement('article');card.className='product';
+  card.innerHTML='<div class="product-body"><span class="pill">Published catalog</span><h3>'+esc(p.name)+'</h3><p>'+esc(supplier.business_name||'Verified supplier')+' · '+esc(origin)+'</p><div class="meta">'+(p.category?'Category: '+esc(p.category)+'<br>':'')+(p.hs_code?'HS Code: '+esc(p.hs_code)+'<br>':'')+(p.moq?'MOQ: '+esc(p.moq)+'<br>':'')+(p.monthly_capacity?'Monthly capacity: '+esc(p.monthly_capacity)+'<br>':'')+(p.indicative_price?'Indicative price: '+esc(p.indicative_price)+' '+esc(p.currency||'USD')+'<br>':'')+'Declared certifications: '+(Array.isArray(p.certifications)&&p.certifications.length?esc(p.certifications.join(', ')):'Not provided')+'</div><p>'+esc(p.description||'Further product information available from supplier.')+'</p><a href="javascript:void(0)" data-id="'+esc(p.id)+'">Use this product in sourcing brief →</a></div>';
+  card.querySelector('a').addEventListener('click',()=>{$('brief-product').value=p.name;$('brief').scrollIntoView({behavior:'smooth',block:'center'});});
+  target.append(card);
+ });
+}
+async function init(){
+ try{
+  const fields='id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,indicative_price,currency,certifications,producers(business_name,regency_city)';
+  const r=await fetch(URL+'/rest/v1/products?select='+encodeURIComponent(fields)+'&publication_status=eq.published&order=name.asc',{headers:{apikey:KEY}});
+  if(!r.ok)throw new Error('Catalog service returned '+r.status);
+  records=await r.json();
+  [...new Set(records.map(p=>p.category).filter(Boolean))].sort().forEach(v=>$('category').add(new Option(v,v)));
+  [...new Set(records.map(p=>p.origin_regency_city||p.producers?.regency_city).filter(Boolean))].sort().forEach(v=>$('region').add(new Option(v,v)));
+  render();
+ }catch(e){$('count').textContent='Live catalog unavailable';$('products').innerHTML='<p class="empty">Published product records could not be loaded. No supplier listings are fabricated. Please use the RFQ form to describe your sourcing need.</p>';}
+}
+['q','category','region'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
+$('brief').addEventListener('submit',e=>{e.preventDefault();if(!$('brief').reportValidity())return;const d=Object.fromEntries(new FormData($('brief')).entries());const params=new URLSearchParams({product:d.product});const specs=[d.specification,d.incoterms?'Preferred Incoterms: '+d.incoterms:''].filter(Boolean).join('\n');if(specs)params.set('specification',specs);params.set('country',d.country);params.set('quantity',d.quantity);window.location.href='buyer.html?'+params.toString();});
+init();
+})();
+</script></body></html>
