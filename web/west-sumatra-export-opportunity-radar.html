@@ -208,6 +208,51 @@ $id('applyReadiness').addEventListener('click',renderReadiness);
 </script>
 <script>
 (function(){
+ const $r=id=>document.getElementById(id);
+ const scenarios=[
+  {key:'balanced',label:'Balanced',weights:[30,25,20,15,10]},
+  {key:'demand',label:'Demand-led',weights:[20,35,25,10,10]},
+  {key:'access',label:'Market-access',weights:[20,20,15,20,25]}
+ ];
+ let rows=[];
+ function score(item,w){
+  let n=0,d=0;
+  item.metrics.forEach((v,i)=>{if(v!==null&&Number.isFinite(v)&&w[i]>0){n+=v*w[i];d+=w[i]}});
+  return d?n/d:null;
+ }
+ function run(){
+  if(!Array.isArray(lastRanking)||!lastRanking.length){
+   $r('robustnessStatus').className='status warn';
+   $r('robustnessStatus').textContent='Jalankan analisis utama terlebih dahulu.';
+   return;
+  }
+  const ranked=scenarios.map(sc=>lastRanking.map(x=>({product:x.product,score:score(x,sc.weights)}))
+   .filter(x=>x.score!==null).sort((a,b)=>b.score-a.score));
+  const maps=ranked.map(arr=>Object.fromEntries(arr.map((x,i)=>[x.product,i+1])));
+  rows=lastRanking.map(x=>{
+   const ranks=maps.map(m=>m[x.product]??null).filter(v=>v!==null);
+   const avg=ranks.length?ranks.reduce((a,b)=>a+b,0)/ranks.length:null;
+   const spread=ranks.length?Math.max(...ranks)-Math.min(...ranks):null;
+   const stability=spread===null?'Tidak tersedia':spread<=1?'Sangat stabil':spread<=3?'Stabil':'Sensitif';
+   return {product:x.product,ranks,avg,spread,stability};
+  }).sort((a,b)=>(a.avg??Infinity)-(b.avg??Infinity));
+  $r('robustnessRows').innerHTML=rows.map(x=>'<tr><td>'+String(x.product).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td><td>'+(x.ranks[0]??'—')+'</td><td>'+(x.ranks[1]??'—')+'</td><td>'+(x.ranks[2]??'—')+'</td><td>'+(x.avg===null?'—':x.avg.toFixed(2))+'</td><td>'+(x.spread??'—')+'</td><td>'+x.stability+'</td></tr>').join('')||'<tr><td colspan="7">Tidak ada skor yang dapat dibandingkan.</td></tr>';
+  $r('robustnessStatus').className='status';
+  $r('robustnessStatus').textContent='Selesai: '+rows.length+' produk dibandingkan pada tiga skenario. Ranking hanya dihitung dari dimensi yang memiliki bukti untuk setiap produk; bukan probabilitas keberhasilan ekspor.';
+  $r('exportRobustness').disabled=!rows.length;
+ }
+ $r('runRobustness').addEventListener('click',run);
+ $r('exportRobustness').addEventListener('click',()=>{
+  if(!rows.length)return;
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[['product_code','rank_balanced','rank_demand_led','rank_market_access','average_rank','rank_spread','stability'].join(',')];
+  rows.forEach(x=>lines.push([q(x.product),x.ranks[0]??'',x.ranks[1]??'',x.ranks[2]??'',x.avg??'',x.spread??'',q(x.stability)].join(',')));
+  download('west-sumatra-export-radar-robustness.csv',lines.join('\n'));
+ });
+})();
+</script>
+<script>
+(function(){
  const $b=id=>document.getElementById(id);
  const escText=v=>String(v??'—');
  function syncBrief(){
