@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Destination market compliance research workspace for Indonesian exporters. Check official tariff, rules of origin and import requirement sources.">
+<meta name="theme-color" content="#103d2c">
+<title>Destination Market Compliance Intelligence — Nusantara Export Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261209-compliance">
+<style>
+:root{--forest:#103d2c;--leaf:#2c6a48;--gold:#d9ae58;--paper:#f5f7f2;--ink:#1b2d23;--muted:#68766d;--line:#dfe7de}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',Arial,sans-serif;background:#fff}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:14px clamp(16px,5vw,70px);display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font-weight:700;color:var(--forest);text-decoration:none;white-space:nowrap}.brand b{color:var(--leaf)}
+nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-size:12px;color:var(--muted);text-decoration:none}
+main{max-width:1180px;margin:auto;padding:35px 22px 70px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--leaf);font-weight:700;text-transform:uppercase}
+h1,h2,h3{color:var(--forest)}h1{font:clamp(34px,5vw,55px)/1.08 'Playfair Display',Georgia,serif;margin:12px 0}
+.lead{max-width:800px;color:var(--muted);line-height:1.8;font-size:15px}
+.notice{background:#fff8e9;border:1px solid #ead9ae;padding:15px 18px;border-radius:8px;color:#66532c;font-size:13px;line-height:1.65;margin:24px 0}
+.panel{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff;margin-top:20px}
+.panel h2{font:25px 'Playfair Display',Georgia,serif;margin:0 0 8px}.sub{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 18px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label{display:block;font-size:12px;font-weight:700;color:#43564a;margin-bottom:7px}
+input,select{width:100%;border:1px solid #cfdacf;border-radius:7px;padding:13px;font:14px 'DM Sans',sans-serif;background:#fff;color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button,.btn{border:0;border-radius:6px;padding:13px 17px;background:var(--forest);color:#fff;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer}
+.btn.alt,button.alt{background:#edf3eb;color:var(--forest);border:1px solid var(--line)}
+.result{background:var(--paper);border-radius:8px;padding:16px;margin-top:15px;display:none;font-size:13px;line-height:1.7}
+.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.source{border:1px solid var(--line);border-radius:9px;padding:17px;display:flex;flex-direction:column;gap:8px;min-height:175px}
+.source small{font-size:10px;color:var(--leaf);font-weight:700;letter-spacing:1px}.source h3{font-size:16px;margin:0}.source p{font-size:12px;color:var(--muted);line-height:1.6;margin:0;flex:1}.source a{color:var(--leaf);font-size:12px;font-weight:700;text-decoration:none}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.check{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:8px;padding:13px;font-size:13px;line-height:1.5}
+.check input{width:17px;height:17px;margin:1px 0 0;flex:0 0 auto}
+.check strong{display:block;color:var(--forest);margin-bottom:3px}.check span{color:var(--muted);font-size:11px}
+.progress{height:8px;background:#e8eee7;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;width:0;background:var(--leaf);transition:width .2s}
+.footnote{font-size:11px;color:#7b887e;line-height:1.6;margin-top:20px}
+footer{background:#0b2d21;color:#dbe7dc;padding:30px clamp(18px,5vw,70px);font-size:12px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}.fields,.source-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){main{padding:27px 16px 50px}.panel{padding:17px}.fields,.source-grid,.checks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav aria-label="Main navigation"><a href="marketplace.html">Marketplace</a><a href="producers.html">Suppliers</a><a href="global-buyer-intelligence.html">Buyer Intelligence</a><a href="export-readiness.html">Export Readiness</a><a href="buyer.html">RFQ Desk</a></nav></header>
+<main>
+<div class="eyebrow">Trade compliance research workspace · Version 1.0</div>
+<h1>Destination Market<br>Compliance Intelligence.</h1>
+<p class="lead">A structured starting point for exporters to investigate tariff classification, import duties, rules of origin, non-tariff measures and destination-market requirements using official or institutional trade information portals.</p>
+<div class="notice"><strong>Important:</strong> This workspace does not calculate legally applicable duty rates, determine HS classification, issue certificates or certify market access. Use the official destination-country authority and obtain confirmation from your customs broker, importer or competent regulator before quoting or shipping.</div>
+<section class="panel" aria-labelledby="research-title">
+<h2 id="research-title">Build a market research brief</h2>
+<p class="sub">Enter your product and destination. The workspace creates a research checklist and opens relevant official source portals. No tariff or compliance result is invented or implied.</p>
+<div class="fields">
+<div><label for="product">Product / commercial description</label><input id="product" placeholder="e.g. roasted coffee beans"></div>
+<div><label for="hs">HS code (if known)</label><input id="hs" inputmode="numeric" maxlength="12" placeholder="Enter code; classification to verify"></div>
+<div><label for="destination">Destination market</label><select id="destination"><option value="">Select market</option><option value="EU">European Union</option><option value="US">United States</option><option value="JP">Japan</option><option value="ASEAN">ASEAN member market</option><option value="OTHER">Other / global research</option></select></div>
+</div>
+<div class="actions"><button id="build">Build research brief</button><button class="alt" id="clear" type="button">Clear</button></div>
+<div class="result" id="result" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>Official and institutional source desk</h2>
+<p class="sub">Open the relevant authority directly. Check publication dates, product scope, tariff line depth and applicable trade agreement before relying on a result.</p>
+<div class="source-grid">
+<article class="source"><small>INDONESIA · NATIONAL TRADE REPOSITORY</small><h3>Indonesia INTR / INSW</h3><p>Indonesia's trade repository for tariff nomenclature, tariff information, rules of origin, non-tariff measures and procedures.</p><a href="https://insw.go.id/intr" target="_blank" rel="noopener">Open INTR ↗</a></article>
+<article class="source"><small>ASEAN · CROSS-MARKET</small><h3>ASEAN Tariff Finder</h3><p>Explore tariff, tax, rules-of-origin and trade requirement information across ASEAN and other destination markets.</p><a href="https://tariff-finder.asean.org/" target="_blank" rel="noopener">Open ASEAN Tariff Finder ↗</a></article>
+<article class="source"><small>GLOBAL · MULTILATERAL</small><h3>WTO Tariff & Trade Data</h3><p>Compare official applied and bound tariff information and explore trade patterns across WTO economies.</p><a href="https://ttd.wto.org/" target="_blank" rel="noopener">Open WTO platform ↗</a></article>
+<article class="source"><small>EUROPEAN UNION · MARKET ACCESS</small><h3>Access2Markets</h3><p>Research duties, taxes, product rules, procedures, formalities and rules of origin by product and market.</p><a href="https://trade.ec.europa.eu/access-to-markets/en/home" target="_blank" rel="noopener">Open Access2Markets ↗</a></article>
+<article class="source"><small>EUROPEAN UNION · CUSTOMS</small><h3>TARIC</h3><p>Consult the EU integrated tariff and trade-policy measures, including customs nomenclature and import controls.</p><a href="https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/eu-customs-tariff-taric_en" target="_blank" rel="noopener">Open EU TARIC ↗</a></article>
+<article class="source"><small>JAPAN · CUSTOMS</small><h3>Japan Customs Tariff</h3><p>Consult Japan Customs tariff schedules and official customs information for imports into Japan.</p><a href="https://www.customs.go.jp/english/tariff/index.htm" target="_blank" rel="noopener">Open Japan Customs ↗</a></article>
+</div>
+</section>
+<section class="panel">
+<h2>Export market due-diligence checklist</h2>
+<p class="sub">Tick each item only after you have checked the evidence. Progress is stored locally in this browser on this device; it is not submitted to the platform.</p>
+<div class="progress"><div id="bar"></div></div><div id="count" class="sub">0 of 10 items reviewed</div>
+<div class="checks" id="checks">
+<label class="check"><input type="checkbox"><div><strong>HS classification confirmed</strong><span>Confirm the full tariff line with a competent customs authority or broker.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Import duty and taxes checked</strong><span>Check MFN and any preferential rate, effective date and eligibility.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Rules of origin assessed</strong><span>Check product-specific rules and evidence needed to claim preference.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Non-tariff measures reviewed</strong><span>Check permits, quotas, prohibitions, restrictions and trade remedies.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Product standards identified</strong><span>Check technical, sanitary, phytosanitary and conformity requirements.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Labelling and packaging checked</strong><span>Check language, consumer information, packaging and marking rules.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Required certificates identified</strong><span>Confirm competent issuer, format, validity and destination acceptance.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Customs documents prepared</strong><span>Confirm invoice, packing list, transport document and origin evidence.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Importer / broker confirmation obtained</strong><span>Obtain written confirmation for the exact product and shipment scenario.</span></div></label>
+<label class="check"><input type="checkbox"><div><strong>Evidence and review date recorded</strong><span>Keep source URLs, document versions, responsible reviewer and review date.</span></div></label>
+</div>
+<div class="actions"><button class="alt" id="print" type="button">Print / save checklist</button><button class="alt" id="reset-checks" type="button">Reset checklist</button></div>
+<p class="footnote">A completed checklist means the items were reviewed by your team; it is not a compliance approval. Requirements can change and may differ by product composition, intended use, origin, importer status and shipment route.</p>
+</section>
+</main>
+<footer><strong>NUSANTARA EXPORT HUB</strong><p>Research carefully. Verify with the competent authority. Trade confidently.</p></footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const destinations={
+ EU:[['Access2Markets','https://trade.ec.europa.eu/access-to-markets/en/home'],['EU TARIC','https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/eu-customs-tariff-taric_en']],
+ US:[['WTO Tariff & Trade Data','https://ttd.wto.org/']],
+ JP:[['Japan Customs Tariff','https://www.customs.go.jp/english/tariff/index.htm'],['WTO Tariff & Trade Data','https://ttd.wto.org/']],
+ ASEAN:[['ASEAN Tariff Finder','https://tariff-finder.asean.org/'],['Indonesia INTR','https://insw.go.id/intr']],
+ OTHER:[['WTO Tariff & Trade Data','https://ttd.wto.org/'],['ASEAN Tariff Finder','https://tariff-finder.asean.org/']]
+};
+$('build').addEventListener('click',()=>{
+ const p=$('product').value.trim(),hs=$('hs').value.trim(),d=$('destination').value;
+ if(!p&&!hs){$('result').style.display='block';$('result').textContent='Enter at least a product description or HS code to build a useful research brief.';return;}
+ if(!d){$('result').style.display='block';$('result').textContent='Select a destination market to identify the relevant source portals.';return;}
+ const links=destinations[d]||destinations.OTHER;
+ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ $('result').style.display='block';
+ $('result').innerHTML='<strong>Research brief</strong><br>Product: '+esc(p||'Not supplied')+'<br>HS code: '+esc(hs||'Not supplied — classification required')+'<br>Destination: '+esc($('destination').selectedOptions[0].text)+'<br><br><strong>Next actions</strong><ul><li>Verify the correct tariff line and product scope.</li><li>Check current duties, taxes, trade preferences and rules of origin.</li><li>Review non-tariff measures, standards, permits and documents.</li></ul><strong>Relevant official / institutional portals</strong><ul>'+links.map(x=>'<li><a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+' ↗</a></li>').join('')+'</ul><span>Record the source, date checked and written confirmation for the exact product before making a commercial commitment.</span>';
+});
+$('clear').addEventListener('click',()=>{$('product').value='';$('hs').value='';$('destination').value='';$('result').style.display='none';});
+const checks=[...document.querySelectorAll('#checks input')];
+function update(){const n=checks.filter(c=>c.checked).length;$('bar').style.width=(n/checks.length*100)+'%';$('count').textContent=n+' of '+checks.length+' items reviewed';}
+checks.forEach(c=>c.addEventListener('change',update));
+$('reset-checks').addEventListener('click',()=>{checks.forEach(c=>c.checked=false);update();});
+$('print').addEventListener('click',()=>window.print());
+update();
+})();
+</script>
+</body></html>
