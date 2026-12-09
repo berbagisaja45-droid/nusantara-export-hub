@@ -62,6 +62,16 @@ a{color:var(--l)}footer{padding:32px 5%;background:#0b2d21;color:#fff}
 </div>
 <p class="note">Adjusted score merupakan tampilan sensitivitas internal: opportunity score awal dikalikan faktor readiness dan market-access. Tarif dan hambatan non-tarif harus diisi dari sumber resmi negara tujuan; angka nol tidak membuktikan tidak adanya hambatan.</p>
 </section>
+
+<section class="panel" id="robustness">
+<h2>8. Robustness & sensitivity lab</h2>
+<p class="muted">Uji apakah prioritas produk tetap kuat ketika preferensi kebijakan berubah. Tiga skenario menggunakan dimensi yang sama—RCA, pertumbuhan impor, ukuran pasar, TCI, dan diversifikasi pemasok—dengan bobot berbeda. Dimensi tanpa bukti dikeluarkan dari penyebut, sama seperti skor utama.</p>
+<button class="btn" id="runRobustness" type="button">Uji ketahanan peringkat</button>
+<button class="btn secondary" id="exportRobustness" type="button" disabled>Unduh robustness CSV</button>
+<div class="status" id="robustnessStatus">Jalankan analisis utama, kemudian uji ketahanan peringkat.</div>
+<div class="table-wrap"><table><thead><tr><th>Produk / HS</th><th>Rank balanced</th><th>Rank demand-led</th><th>Rank market-access</th><th>Rata-rata rank</th><th>Rentang rank</th><th>Stabilitas</th></tr></thead><tbody id="robustnessRows"><tr><td colspan="7">Belum dihitung.</td></tr></tbody></table></div>
+<p class="note">Stabilitas adalah ukuran sensitivitas terhadap tiga set bobot, bukan probabilitas sukses atau validasi eksternal. Prioritas yang stabil lintas skenario lebih robust terhadap perubahan preferensi, tetapi tetap bergantung pada kualitas dan cakupan data.</p>
+</section>
 </main><footer><b>NUSANTARA EXPORT HUB</b><p>West Sumatra, Indonesia · Data-led export development</p><a href="index.html">Kembali ke beranda</a></footer>
 <script>
 const $=id=>document.getElementById(id);let data=[],duplicateKeys=0,lastRanking=[],lastProfiles={};const agg=new Set(['world','all','areas','nes','unspecified','other','0']);
@@ -105,7 +115,7 @@ function renderReadiness(){
  const readiness=(capacity+cert+logistics)/15*100;
  const barrier=100-((Math.min(tariff,30)/30*60)+(ntm/5*40));
  const confidencePct=confidence/5*100;
- const top=window.lastRanking&&window.lastRanking.length?window.lastRanking[0].score:null;
+ const top=lastRanking&&lastRanking.length?lastRanking[0].score:null;
  const adjusted=top===null||top===undefined?null:top*(0.7+0.3*readiness/100)*(0.7+0.3*barrier/100);
  $id('supplierReadinessScore').textContent=readiness.toFixed(1)+'/100';
  $id('tradeBarrierScore').textContent=barrier.toFixed(1)+'/100';
