@@ -21,11 +21,15 @@ jobs:
           enablement: true
       - name: Validate admin JavaScript syntax
         run: node --check web/admin.js
+      - name: Validate Export Opportunity Radar JavaScript
+        run: |
+          node -e "const fs=require('fs'); const vm=require('vm'); const html=fs.readFileSync('web/west-sumatra-export-opportunity-radar.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline scripts found'); scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'export-opportunity-radar-inline-'+i+'.js'})); console.log('Validated '+scripts.length+' Radar scripts');"
       - name: Verify required dashboard assets
         run: |
           test -f web/index.html
           test -f web/admin.html
           test -f web/admin.js
+          test -f web/west-sumatra-export-opportunity-radar.html
           test -f web/assets/nusantara-west-sumatra-export-banner.svg
       - uses: actions/upload-pages-artifact@v3
         with:
