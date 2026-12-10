@@ -53,6 +53,20 @@ All warehouse tables have RLS enabled and no browser-role policies. The migratio
 
 The repository workflow `.github/workflows/trade-schema-check.yml` provisions a clean PostgreSQL 16 instance, prepares minimal Supabase-compatible roles and `auth.users`, applies the schema, then checks table presence, RLS, role grants, the natural-key index and HS-code string typing. This provides repeatable SQL compatibility checks. It does not replace applying and validating the migration in the actual Supabase project.
 
+## Controlled CSV ingestion endpoint
+
+The Edge Function `supabase/functions/trade-data-ingest/index.ts` accepts a JSON POST body with:
+- `source_id`: UUID of an enabled row in `trade_data_sources`;
+- `dataset_name`: descriptive dataset label;
+- `csv`: CSV text using the observation contract;
+- optional `source_release`, `source_url` (HTTPS only), `period_start`, `period_end`, `frequency`, `hs_revision` and `source_currency`.
+
+The CSV parser handles quoted fields and escaped quotes, checks header uniqueness and row width, and preserves HS codes as strings. Validation rejects invalid periods, HS codes, trade flows, negative/non-finite numeric values and duplicate natural keys within the file. The function records a SHA-256 checksum, source provenance, batch status, row-level quality issues and audit events. Upload limits are 5 MB and 20,000 rows; observations are inserted in chunks of 500.
+
+The endpoint requires a valid Supabase JWT and checks the user's email against the server-side `ADMIN_EMAIL`. It requires the intended Supabase warehouse schema and an enabled source record. Configure secrets only in Supabase Edge Function secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` and `ADMIN_EMAIL`. Never expose the service-role key in a browser or commit it to Git.
+
+This endpoint is a controlled manual-file ingestion path, not an automated UN Comtrade/BPS/WTO API connector. Source licensing and source file definitions must be checked before upload. The function is committed to the repository but has not been deployed or run against production data.
+
 ## Radar integration contract
 
 The Radar should consume only accepted batches, preserve source/batch identifiers, use consistent HS revision and period, and expose evidence coverage for every scored metric. RCA requires complete exporter and world export denominators under the same year, classification and value basis. Market growth requires a complete product-year series or an explicitly labelled partial-period method. Supplier HHI requires detailed partner rows. Scores are screening indices, not probabilities of export success.
