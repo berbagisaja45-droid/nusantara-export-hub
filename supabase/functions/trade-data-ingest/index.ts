@@ -47,6 +47,7 @@ export function normalizeCsv(csv: string) {
   const matrix = parseCsv(csv.replace(/^\uFEFF/, ""));
   if (matrix.length < 2) throw new Error("CSV must contain a header and at least one data row.");
   const headers = matrix[0].map((h) => clean(h).toLowerCase());
+  if (new Set(headers).size !== headers.length) throw new Error("CSV contains duplicate column names.");
   const required = ["reporter_code", "partner_code", "period_year", "hs_code", "hs_revision", "trade_flow"];
   const missing = required.filter((h) => !headers.includes(h));
   if (missing.length) throw new Error("Missing required CSV columns: " + missing.join(", "));
@@ -54,6 +55,7 @@ export function normalizeCsv(csv: string) {
     throw new Error("CSV must include trade_value_usd or trade_value_original.");
   }
   const records = matrix.slice(1).map((values, index) => {
+    if (values.length !== headers.length) throw new Error("CSV row " + (index + 2) + " has " + values.length + " fields; expected " + headers.length + ".");
     const raw: CsvRow = {};
     headers.forEach((header, i) => raw[header] = clean(values[i]));
     return { raw, rowNumber: index + 2 };
@@ -173,9 +175,13 @@ async function handler(req: Request): Promise<Response> {
   if (!sources.length) return json(404, { error: "Enabled source was not found in trade_data_sources." });
 
   const periodStart = clean(body.period_start) || null, periodEnd = clean(body.period_end) || null;
+  const isoDate = (value: string | null) => value === null || ( /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value );
+  if (!isoDate(periodStart) || !isoDate(periodEnd) || (periodStart && periodEnd && periodStart > periodEnd)) return json(400, { error: "period_start and period_end must be valid ISO dates, with start not after end." });
+  const sourceUrl = clean(body.source_url) || null;
+  if (sourceUrl) { try { if (new URL(sourceUrl).protocol !== "https:") throw new Error(); } catch { return json(400, { error: "source_url must be a valid HTTPS URL." }); } }
   const batchPayload = {
     source_id: sourceId, source_release: clean(body.source_release) || null,
-    dataset_name: datasetName, source_url: clean(body.source_url) || null,
+    dataset_name: datasetName, source_url: sourceUrl,
     source_retrieved_at: new Date().toISOString(), imported_by: user.id,
     period_start: periodStart, period_end: periodEnd,
     frequency: ["annual", "quarterly", "monthly"].includes(clean(body.frequency)) ? clean(body.frequency) : "annual",
