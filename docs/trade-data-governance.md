@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This is the governed data foundation for Export Opportunity Radar and Trade Intelligence Engine. The schema migration is in `supabase/trade-intelligence-schema.sql`. It creates tables only; it does not connect to external providers, import observations, or deploy itself.
+This is the governed data foundation for Export Opportunity Radar and Trade Intelligence Engine. The schema is in `supabase/trade-intelligence-schema.sql`. It creates tables only; it does not connect to external providers, import observations, or deploy itself.
 
 ## Source onboarding
 
@@ -49,10 +49,14 @@ The uniqueness index is batch-scoped. Cross-batch duplicates are expected when t
 
 All warehouse tables have RLS enabled and no browser-role policies. The migration revokes access from `anon` and `authenticated` and grants operations to `service_role`. Use a server-side Edge Function or trusted ingestion worker for controlled access. Never expose the Supabase service-role key in browser JavaScript.
 
+## Automated checks
+
+The repository workflow `.github/workflows/trade-schema-check.yml` provisions a clean PostgreSQL 16 instance, prepares minimal Supabase-compatible roles and `auth.users`, applies the schema, then checks table presence, RLS, role grants, the natural-key index and HS-code string typing. This provides repeatable SQL compatibility checks. It does not replace applying and validating the migration in the actual Supabase project.
+
 ## Radar integration contract
 
 The Radar should consume only accepted batches, preserve source/batch identifiers, use consistent HS revision and period, and expose evidence coverage for every scored metric. RCA requires complete exporter and world export denominators under the same year, classification and value basis. Market growth requires a complete product-year series or an explicitly labelled partial-period method. Supplier HHI requires detailed partner rows. Scores are screening indices, not probabilities of export success.
 
 ## Current implementation boundary
 
-The SQL migration and this contract are repository artifacts only. They have not been executed against the user's Supabase project, and no live trade-data API has been connected or authenticated.
+The SQL schema and this contract are repository artifacts only. They have not been executed against the user's Supabase project, and no live trade-data API has been connected or authenticated.
