@@ -175,7 +175,7 @@ async function handler(req: Request): Promise<Response> {
   if (!sources.length) return json(404, { error: "Enabled source was not found in trade_data_sources." });
 
   const periodStart = clean(body.period_start) || null, periodEnd = clean(body.period_end) || null;
-  const isoDate = (value: string | null) => value === null || ( /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value );
+  const isoDate = (value: string | null) => value === null || ( /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value );
   if (!isoDate(periodStart) || !isoDate(periodEnd) || (periodStart && periodEnd && periodStart > periodEnd)) return json(400, { error: "period_start and period_end must be valid ISO dates, with start not after end." });
   const sourceUrl = clean(body.source_url) || null;
   if (sourceUrl) { try { if (new URL(sourceUrl).protocol !== "https:") throw new Error(); } catch { return json(400, { error: "source_url must be a valid HTTPS URL." }); } }
