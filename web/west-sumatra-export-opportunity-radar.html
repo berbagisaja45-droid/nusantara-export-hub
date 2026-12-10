@@ -82,6 +82,21 @@ a{color:var(--l)}footer{padding:32px 5%;background:#0b2d21;color:#fff}
 <div class="status" id="briefStatus">Brief akan dibuat dari hasil analisis yang sedang aktif.</div>
 <p class="note">Dokumen ini adalah ringkasan analitis berbasis dataset yang diunggah, bukan rekomendasi investasi, jaminan permintaan, validasi buyer, atau pengganti pemeriksaan kepatuhan resmi.</p>
 </section>
+<section class="panel" id="global-export-matrix">
+<h2>11. Global export opportunity matrix</h2>
+<p class="muted">Membandingkan kombinasi produk × negara tujuan dari seluruh negara importir yang tersedia dalam dataset unggahan untuk eksportir dan tahun yang dipilih. Matriks ini tidak menarik data eksternal dan tidak menganggap pasar yang tidak tercakup sebagai nol.</p>
+<div class="grid">
+<div class="kpi"><small>Negara tujuan dianalisis</small><strong id="matrixMarkets">—</strong></div>
+<div class="kpi"><small>Kombinasi produk–pasar</small><strong id="matrixPairs">—</strong></div>
+<div class="kpi"><small>Pasar dengan skor</small><strong id="matrixScored">—</strong></div>
+<div class="kpi"><small>Rata-rata evidence coverage</small><strong id="matrixCoverage">—</strong></div>
+</div>
+<button class="btn" id="runGlobalMatrix" type="button" disabled>Bangun global opportunity matrix</button>
+<button class="btn secondary" id="exportGlobalMatrix" type="button" disabled>Unduh matrix CSV</button>
+<div class="status" id="matrixStatus">Unggah dataset dan jalankan analisis utama terlebih dahulu.</div>
+<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Produk / HS</th><th>Negara tujuan</th><th>Opportunity score</th><th>Evidence coverage</th><th>Nilai impor USD</th><th>Import CAGR</th><th>RCA</th><th>Supplier HHI</th></tr></thead><tbody id="matrixRows"><tr><td colspan="9">Belum dihitung.</td></tr></tbody></table></div>
+<p class="note">Peringkat lintas negara hanya membandingkan pasar yang memiliki data impor dalam file. CAGR dihitung dari observasi produk pertama dan terakhir yang tersedia; periode yang hilang tidak diisi nol. Skor adalah indeks penyaringan, bukan probabilitas sukses.</p>
+</section>
 <section class="panel" id="provenance-ledger">
 <h2>9. Data provenance & decision audit ledger</h2>
 <p class="muted">Jejak audit lokal untuk merekam asal file, kualitas dataset, ruang lingkup analisis, bobot, dan waktu keputusan. Ledger ini berjalan di browser saat halaman terbuka; tidak mengirim atau menyimpan data ke server.</p>
@@ -317,5 +332,71 @@ $id('applyReadiness').addEventListener('click',renderReadiness);
   download('export-decision-brief-'+String(p.dest||'market').replace(/[^a-z0-9_-]/gi,'_')+'-'+String(x.product).replace(/[^a-z0-9_-]/gi,'_')+'.txt',lines.join('\n'));
   $b('briefStatus').className='status';$b('briefStatus').textContent='Decision brief berhasil disiapkan dari hasil analisis aktif. Simpan bersama dataset dan bukti sumber.';
  });
+})();
+</script><script>
+(function(){
+ const $m=id=>document.getElementById(id);
+ let matrixRows=[];
+ const csv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const clean=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ function build(){
+  if(!Array.isArray(data)||!data.length||!$m('exporter').value||!$m('year').value){
+   $m('matrixStatus').className='status warn';$m('matrixStatus').textContent='Dataset belum siap. Unggah data dan pilih eksportir serta tahun.';
+   return;
+  }
+  const exporter=$m('exporter').value,year=Number($m('year').value),group=data.filter(r=>!isAgg(r.reporter));
+  const exporterProducts=productTotals(group,exporter,year,'export'),exporterTotal=totalOf(exporterProducts);
+  if(!exporterTotal){$m('matrixStatus').className='status error';$m('matrixStatus').textContent='Data ekspor eksportir tidak tersedia untuk tahun yang dipilih.';return;}
+  const allExporters=[...new Set(group.filter(r=>flowIs(r,'export')&&r.year===year).map(r=>r.reporter))];
+  const worldProducts={};
+  allExporters.forEach(rep=>Object.entries(productTotals(group,rep,year,'export')).forEach(([p,v])=>worldProducts[p]=(worldProducts[p]||0)+v));
+  const worldTotal=totalOf(worldProducts);
+  const destinations=[...new Set(group.filter(r=>flowIs(r,'import')&&r.year===year).map(r=>r.reporter))].filter(x=>!isAgg(x)).sort();
+  const W=weights(),wSum=W.reduce((a,b)=>a+b,0);
+  if(wSum<=0){$m('matrixStatus').className='status error';$m('matrixStatus').textContent='Jumlah bobot harus lebih besar dari nol.';return;}
+  matrixRows=[];
+  destinations.forEach(dest=>{
+   const imports=productTotals(group,dest,year,'import'),dTotal=totalOf(imports);
+   if(!dTotal)return;
+   const codes=Object.keys(imports).filter(p=>imports[p]>0);
+   const union=[...new Set([...Object.keys(exporterProducts),...Object.keys(imports)])];
+   const tci=100*(1-.5*union.reduce((sum,p)=>sum+Math.abs((exporterProducts[p]||0)/exporterTotal-(imports[p]||0)/dTotal),0));
+   codes.forEach(product=>{
+    const exportValue=exporterProducts[product]||0,worldValue=worldProducts[product]||0;
+    const rca=$m('worldCoverage').checked&&worldTotal>0&&exportValue>0&&worldValue>0?(exportValue/exporterTotal)/(worldValue/worldTotal):null;
+    const productHistory=[];
+    const observedYears=[...new Set(group.filter(r=>r.reporter===dest&&r.product_code===product&&flowIs(r,'import')).map(r=>r.year))].filter(y=>y<=year).sort((a,b)=>a-b);
+    observedYears.forEach(y=>{const totals=productTotals(group,dest,y,'import');if(Object.prototype.hasOwnProperty.call(totals,product))productHistory.push({year:y,value:totals[product]});});
+    const first=productHistory[0],last=productHistory[productHistory.length-1];
+    const growth=first&&last&&last.year>first.year?cagr(first.value,last.value,last.year-first.year):null;
+    const suppliers=hhiAndSuppliers(group,dest,year,product);
+    const maxDemand=Math.max(...codes.map(p=>imports[p]||0));
+    const metrics=[scoreRca(rca),scoreGrowth(growth),maxDemand>0?100*Math.log1p(imports[product])/Math.log1p(maxDemand):null,tci,suppliers.hhi===null?null:100*(1-suppliers.hhi/10000)];
+    let numerator=0,denominator=0;
+    metrics.forEach((v,i)=>{if(v!==null&&Number.isFinite(v)&&W[i]>0){numerator+=v*W[i];denominator+=W[i];}});
+    matrixRows.push({exporter,destination:dest,year,product,demand:imports[product],score:denominator?numerator/denominator:null,coverage:denominator/wSum,rca,growth,tci,hhi:suppliers.hhi,observedYears:productHistory.length});
+   });
+  });
+  matrixRows.sort((a,b)=>(b.score??-1)-(a.score??-1));
+  const scored=matrixRows.filter(x=>x.score!==null),avgCoverage=matrixRows.length?matrixRows.reduce((a,x)=>a+x.coverage,0)/matrixRows.length:0;
+  $m('matrixMarkets').textContent=destinations.length;
+  $m('matrixPairs').textContent=matrixRows.length;
+  $m('matrixScored').textContent=scored.length;
+  $m('matrixCoverage').textContent=(avgCoverage*100).toFixed(1)+'%';
+  $m('matrixRows').innerHTML=matrixRows.slice(0,100).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+clean(x.product)+'</td><td>'+clean(x.destination)+'</td><td>'+(x.score===null?'—':x.score.toFixed(2))+'</td><td>'+(x.coverage*100).toFixed(1)+'%</td><td>'+money(x.demand)+'</td><td>'+(x.growth===null?'—':pct(x.growth))+'</td><td>'+(x.rca===null?'—':fmt(x.rca))+'</td><td>'+fmt(x.hhi)+'</td></tr>').join('')||'<tr><td colspan="9">Tidak ada kombinasi produk–pasar yang memenuhi data minimum.</td></tr>';
+  $m('matrixStatus').className='status'+(scored.length?'':' warn');
+  $m('matrixStatus').textContent='Matriks selesai untuk eksportir '+exporter+', tahun '+year+'. Menampilkan maksimal 100 dari '+matrixRows.length+' kombinasi. Hanya pasar dengan observasi impor dalam dataset yang disertakan.';
+  $m('exportGlobalMatrix').disabled=!matrixRows.length;
+ }
+ $m('run').addEventListener('click',()=>setTimeout(()=>{$m('runGlobalMatrix').disabled=!lastRanking.length;},0));
+ $m('runGlobalMatrix').addEventListener('click',build);
+ $m('exportGlobalMatrix').addEventListener('click',()=>{
+  if(!matrixRows.length)return;
+  const headers=['exporter','destination','year','product_code','opportunity_score','evidence_coverage','destination_import_usd','import_cagr','rca','tci','supplier_hhi','observed_product_years'];
+  const lines=[headers.join(',')];
+  matrixRows.forEach(x=>lines.push([csv(x.exporter),csv(x.destination),x.year,csv(x.product),x.score??'',x.coverage,x.demand,x.growth??'',x.rca??'',x.tci,x.hhi??'',x.observedYears].join(',')));
+  download('nusantara-global-export-opportunity-matrix.csv',lines.join('\n'));
+ });
+ $m('file').addEventListener('change',()=>{matrixRows=[];$m('runGlobalMatrix').disabled=true;$m('exportGlobalMatrix').disabled=true;$m('matrixRows').innerHTML='<tr><td colspan="9">Unggah dataset baru untuk menghitung ulang.</td></tr>';});
 })();
 </script></body></html>
