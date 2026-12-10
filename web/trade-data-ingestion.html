@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Controlled trade-data ingestion workspace for Nusantara Export Hub administrators.">
+<title>Trade Data Ingestion · Nusantara Export Hub</title>
+<link rel="stylesheet" href="styles.css?v=20261210-ingestion">
+<style>
+:root{--f:#103d2c;--l:#2c6a48;--g:#d9ae58;--p:#f7f8f3;--i:#182b22}
+body{background:#fbfcf9;color:var(--i)}header{background:#fff;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 5%;box-shadow:0 3px 18px #103d2c0d}header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{font-size:12px}
+.hero{background:var(--f);color:#fff;padding:42px max(22px,calc((100% - 1120px)/2))}.hero small{color:#e8c77f;letter-spacing:2px;font-weight:700}.hero h1{font:clamp(32px,5vw,48px) Georgia;margin:12px 0}.hero p{max-width:800px;color:#d5e3d8;line-height:1.7}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 60px}.panel{background:#fff;border:1px solid #e2e9df;border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 8px 28px #103d2c08}.panel h2{font:24px Georgia;color:var(--f);margin:0 0 8px}.muted,.note{color:#68766d;font-size:13px;line-height:1.7}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #ccd9ce;border-radius:7px;padding:11px;background:#fff;color:#203b2b}
+.btn{border:0;border-radius:7px;background:var(--f);color:white;padding:12px 17px;font-weight:700;cursor:pointer;margin:12px 8px 0 0}.btn.secondary{background:#edf4eb;color:var(--f);border:1px solid #d5e2d4}.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{padding:13px;border-radius:8px;background:#f1f6ef;color:#35523d;font-size:13px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{background:#fff0ed;color:#8a3325}.status.warn{background:#fff7e7;color:#79591d}
+.hidden{display:none!important}.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inline input{flex:1;min-width:210px}
+code{overflow-wrap:anywhere}.pill{display:inline-block;background:#edf4eb;color:#315b3e;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}
+@media(max-width:650px){header nav{width:100%;overflow:auto;flex-wrap:nowrap;white-space:nowrap}.form-grid{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header><a href="index.html"><b>NUSANTARA EXPORT HUB</b></a><nav><a href="index.html">Dashboard</a><a href="export-intelligence.html">Trade Data</a><a href="west-sumatra-export-opportunity-radar.html">Opportunity Radar</a><a href="admin.html">Admin</a></nav></header>
+<section class="hero"><small>GOVERNED DATA PIPELINE · ADMIN ONLY</small><h1>Trade Data Ingestion</h1><p>Upload official trade-statistics CSV files into the governed warehouse after source registration. Every accepted batch retains source provenance, checksum, HS revision and validation history.</p><span class="pill">JWT protected · CSV validation · SHA-256 provenance</span></section>
+<main class="wrap">
+<section class="panel" id="login-panel"><h2>Administrator sign in</h2><p class="muted">Sign in with the administrator account registered in the connected Supabase Auth project. The access token remains in this page's memory and is not written to local storage.</p>
+<form id="login-form"><div class="form-grid"><div class="field"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div></div><button class="btn" id="login-btn" type="submit">Sign in securely</button></form><div id="login-status" class="status" role="status">Waiting for administrator sign in.</div></section>
+<section class="panel hidden" id="upload-panel"><div class="inline" style="justify-content:space-between"><div><h2>Import official trade data</h2><p class="muted">Only enabled sources can receive a batch. Register and approve the source in <code>trade_data_sources</code> before importing.</p></div><button class="btn secondary" id="logout" type="button">Sign out</button></div>
+<form id="upload-form">
+<div class="form-grid">
+<div class="field"><label for="source-id">Enabled source UUID</label><input id="source-id" required placeholder="UUID from trade_data_sources"></div>
+<div class="field"><label for="dataset-name">Dataset name</label><input id="dataset-name" required placeholder="e.g. UN Comtrade annual imports"></div>
+<div class="field"><label for="release">Source release / version</label><input id="release" placeholder="e.g. 2024 final release"></div>
+<div class="field"><label for="source-url">Official source URL (HTTPS)</label><input id="source-url" type="url" placeholder="https://..."></div>
+<div class="field"><label for="period-start">Period start</label><input id="period-start" type="date"></div>
+<div class="field"><label for="period-end">Period end</label><input id="period-end" type="date"></div>
+<div class="field"><label for="frequency">Frequency</label><select id="frequency"><option value="annual">Annual</option><option value="quarterly">Quarterly</option><option value="monthly">Monthly</option></select></div>
+<div class="field"><label for="hs-revision">HS nomenclature revision</label><input id="hs-revision" placeholder="e.g. HS 2022"></div>
+<div class="field"><label for="currency">Original currency (if applicable)</label><input id="currency" maxlength="3" placeholder="USD"></div>
+<div class="field"><label for="csv-file">CSV file · maximum 5 MB / 20,000 rows</label><input id="csv-file" type="file" accept=".csv,text/csv" required></div>
+</div>
+<button class="btn" id="upload-btn" type="submit">Validate and import batch</button>
+<button class="btn secondary" id="template-btn" type="button">Download CSV template</button>
+</form>
+<div id="upload-status" class="status" role="status">No file submitted.</div>
+</section>
+<section class="panel"><h2>CSV contract</h2><p class="muted">Required columns: <code>reporter_code, partner_code, period_year, hs_code, hs_revision, trade_flow</code> and at least one of <code>trade_value_usd</code> or <code>trade_value_original</code>. Optional: <code>reporter_name, partner_name, period_month, original_currency, quantity, quantity_unit, netweight_kg, is_aggregate, source_record_key</code>.</p><p class="note">Do not convert missing values to zero. Use zero only when the source explicitly reports zero. Keep HS codes as text to preserve leading zeros. Do not include World aggregate rows alongside detailed partners in sums.</p></section>
+<section class="panel"><h2>Deployment status and safeguards</h2><div class="status warn">This page is the administrator interface. The ingestion Edge Function and warehouse SQL must be deployed/applied to the intended Supabase project before uploads can succeed. No data is imported by opening this page.</div><p class="note">The endpoint verifies the Supabase JWT and administrator email on the server. The service-role key is never sent to this browser. Failed validations are returned as rejected batches with row-level issues.</p></section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://qbvbiaiwlgldxbnkpoyz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u";
+  const INGEST_URL = SUPABASE_URL + "/functions/v1/trade-data-ingest";
+  let accessToken = "";
+  const $ = (id) => document.getElementById(id);
+  const show = (id, yes) => $(id).classList.toggle("hidden", !yes);
+  const status = (id, message, type="") => { const el=$(id);el.textContent=message;el.className="status"+(type?" "+type:""); };
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button=$("login-btn");button.disabled=true;status("login-status","Authenticating with Supabase Auth...");
+    try {
+      const response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
+        method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+        body:JSON.stringify({email:$("email").value.trim(),password:$("password").value})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.access_token)throw new Error(result.msg||result.message||result.error_description||"Sign in failed.");
+      accessToken=result.access_token;
+      $("password").value="";
+      show("login-panel",false);show("upload-panel",true);
+      status("upload-status","Signed in. Select a source and official CSV file.");
+    } catch(error){status("login-status",error.message,"error");}
+    finally{button.disabled=false;}
+  });
+  $("logout").addEventListener("click",()=>{accessToken="";show("upload-panel",false);show("login-panel",true);status("login-status","Signed out.");});
+  $("template-btn").addEventListener("click",()=>{
+    const csv="reporter_code,reporter_name,partner_code,partner_name,period_year,period_month,hs_code,hs_revision,trade_flow,trade_value_usd,trade_value_original,original_currency,quantity,quantity_unit,netweight_kg,is_aggregate,source_record_key\nIDN,Indonesia,WLD,World,2024,,090111,HS 2022,export,125000,,,,,kg,,true,source-row-001\n";
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="neh-trade-observations-template.csv";a.click();URL.revokeObjectURL(url);
+  });
+  $("upload-form").addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    if(!accessToken){status("upload-status","Sign in first.","error");return;}
+    const file=$("csv-file").files[0];
+    if(!file){status("upload-status","Select a CSV file first.","error");return;}
+    if(file.size>5*1024*1024){status("upload-status","File exceeds 5 MB.","error");return;}
+    const button=$("upload-btn");button.disabled=true;status("upload-status","Reading and validating CSV...");
+    try{
+      const csv=await file.text();
+      const payload={
+        source_id:$("source-id").value.trim(),dataset_name:$("dataset-name").value.trim(),
+        source_release:$("release").value.trim(),source_url:$("source-url").value.trim(),
+        period_start:$("period-start").value||null,period_end:$("period-end").value||null,
+        frequency:$("frequency").value,hs_revision:$("hs-revision").value.trim(),
+        source_currency:$("currency").value.trim().toUpperCase(),csv
+      };
+      status("upload-status","Uploading to the secured ingestion endpoint. Please wait...");
+      const response=await fetch(INGEST_URL,{
+        method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
+        body:JSON.stringify(payload)
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=(result.issues||[]).slice(0,20).map(x=>"Row "+x.row+" · "+x.issue_code+": "+x.issue_message).join("\n");
+        throw new Error((result.error||"Import failed.")+(detail?"\n"+detail:"")+(result.batch_id?"\nBatch: "+result.batch_id:""));
+      }
+      status("upload-status","BATCH ACCEPTED\nBatch ID: "+result.batch_id+"\nRows accepted: "+result.rows_accepted+"\nSHA-256: "+result.checksum,"");
+      $("upload-form").reset();
+    }catch(error){status("upload-status",error.message,"error");}
+    finally{button.disabled=false;}
+  });
+})();
+</script>
+</body></html>
