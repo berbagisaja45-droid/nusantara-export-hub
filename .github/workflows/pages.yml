@@ -24,6 +24,9 @@ jobs:
       - name: Validate Export Opportunity Radar JavaScript
         run: |
           node -e "const fs=require('fs'); const vm=require('vm'); const html=fs.readFileSync('web/west-sumatra-export-opportunity-radar.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline scripts found'); scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'export-opportunity-radar-inline-'+i+'.js'})); console.log('Validated '+scripts.length+' Radar scripts');"
+      - name: Validate Trade Data Ingestion page JavaScript
+        run: |
+          node -e "const fs=require('fs'); const vm=require('vm'); const html=fs.readFileSync('web/trade-data-ingestion.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline scripts found'); scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'trade-data-ingestion-inline-'+i+'.js'})); console.log('Validated '+scripts.length+' ingestion scripts');"
       - name: Verify required dashboard assets
         run: |
           test -f web/index.html
