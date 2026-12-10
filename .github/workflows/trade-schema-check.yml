@@ -1,0 +1,112 @@
+name: Validate trade intelligence schema
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/trade-schema-check.yml'
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/trade-schema-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-schema-smoke-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: neh_schema_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d neh_schema_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGDATABASE: neh_schema_test
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare minimal Supabase-compatible roles
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users (id uuid PRIMARY KEY);
+          SQL
+
+      - name: Apply trade warehouse schema to clean PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/trade-intelligence-schema.sql
+
+      - name: Assert tables, row-level security and grants
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            table_name text;
+            expected_tables text[] := ARRAY[
+              'trade_data_sources',
+              'trade_import_batches',
+              'trade_observations',
+              'trade_data_quality_issues',
+              'trade_data_audit_events'
+            ];
+          BEGIN
+            FOREACH table_name IN ARRAY expected_tables LOOP
+              IF to_regclass('public.' || table_name) IS NULL THEN
+                RAISE EXCEPTION 'Missing required table: %', table_name;
+              END IF;
+
+              IF NOT (
+                SELECT relrowsecurity
+                FROM pg_class
+                WHERE oid = to_regclass('public.' || table_name)
+              ) THEN
+                RAISE EXCEPTION 'RLS is not enabled on %', table_name;
+              END IF;
+
+              IF has_table_privilege('anon', 'public.' || table_name, 'SELECT')
+                 OR has_table_privilege('authenticated', 'public.' || table_name, 'SELECT') THEN
+                RAISE EXCEPTION 'Browser role unexpectedly has SELECT on %', table_name;
+              END IF;
+
+              IF NOT has_table_privilege('service_role', 'public.' || table_name, 'SELECT')
+                 OR NOT has_table_privilege('service_role', 'public.' || table_name, 'INSERT') THEN
+                RAISE EXCEPTION 'service_role is missing expected privileges on %', table_name;
+              END IF;
+            END LOOP;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_indexes
+              WHERE schemaname = 'public'
+                AND indexname = 'trade_observations_natural_key'
+            ) THEN
+              RAISE EXCEPTION 'Missing trade observation natural-key index';
+            END IF;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_attribute
+              WHERE attrelid = 'public.trade_observations'::regclass
+                AND attname = 'hs_code'
+                AND atttypid = 'character varying(12)'::regtype
+            ) THEN
+              RAISE EXCEPTION 'HS code must remain a string to preserve leading zeros';
+            END IF;
+          END $$;
+          SQL
