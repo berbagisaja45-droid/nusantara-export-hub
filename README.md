@@ -55,6 +55,16 @@ The schema defines source registry, import batches, normalized trade observation
 
 This is a PostgreSQL compatibility and schema smoke test, not proof that the migration has been applied to a production Supabase project. Confirm a green GitHub Actions run before treating the check as passed.
 
+## Controlled CSV trade-data ingestion
+
+The server-side ingestion function is in `supabase/functions/trade-data-ingest/`. It accepts normalized CSV data only from the configured administrator, verifies the registered/enabled source, computes a SHA-256 checksum, validates each row and duplicate natural keys, records a batch, and writes observations in bounded chunks. Invalid files are rejected with row-level quality issues; partial observation writes are cleaned up if a later write fails.
+
+Required CSV columns: `reporter_code, partner_code, period_year, hs_code, hs_revision, trade_flow`, plus at least one of `trade_value_usd` or `trade_value_original`. Optional columns include reporter/partner names, period_month, original_currency, quantity, quantity_unit, netweight_kg, is_aggregate and source_record_key. Maximum request size is 5 MB and maximum rows are 20,000.
+
+Before deployment, apply the warehouse schema to the intended Supabase project, register and enable an approved source, then configure server-side secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` (or send the publishable key as `apikey`) and `ADMIN_EMAIL`. Keep `verify_jwt = true`; the function also verifies the signed-in user against the configured administrator email. Never put the service-role key in the browser.
+
+The ingestion function is committed but **not deployed**. It has not imported any live observations. Its Deno type-check and unit tests are defined in `.github/workflows/trade-ingestion-check.yml`; confirm a successful run before deployment.
+
 ## Supabase and security
 
 - Existing marketplace schema: `supabase/schema.sql`
