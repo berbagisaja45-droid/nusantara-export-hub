@@ -34,6 +34,12 @@ Core safeguards:
 - Product Mix Fit is a product-level measure; overall TCI is retained as aggregate market context.
 - Scores disclose evidence coverage and must be interpreted with source limitations.
 
+## Administrator trade-data ingestion
+
+The administrator upload workspace is `web/trade-data-ingestion.html`, linked from the main dashboard. It signs in through Supabase Auth, keeps the access token in memory, and submits official CSV files to the JWT-protected `trade-data-ingest` Edge Function. It never contains a service-role credential.
+
+The page is an interface only: the target warehouse schema and Edge Function must be deployed to the correct Supabase project, and an enabled source must be registered, before imports can run.
+
 ## Trade intelligence warehouse
 
 The proposed governed warehouse schema is in:
