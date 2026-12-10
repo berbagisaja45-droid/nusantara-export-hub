@@ -44,6 +44,17 @@ The schema defines source registry, import batches, normalized trade observation
 
 **Important:** these SQL files are repository artifacts. They have not been applied to a live Supabase project. No external trade-data provider is connected or authenticated merely by adding this schema.
 
+## Automated schema checks
+
+`.github/workflows/trade-schema-check.yml` runs on changes to `supabase/**` and on pull requests. It provisions a clean PostgreSQL 16 test database, creates the minimal Supabase roles/auth reference needed by the schema, applies the warehouse SQL, and checks:
+- all five warehouse tables exist and have RLS enabled;
+- browser roles do not receive direct SELECT access;
+- `service_role` receives the expected table privileges;
+- the observation natural-key index exists;
+- HS codes remain string-typed to preserve leading zeros.
+
+This is a PostgreSQL compatibility and schema smoke test, not proof that the migration has been applied to a production Supabase project. Confirm a green GitHub Actions run before treating the check as passed.
+
 ## Supabase and security
 
 - Existing marketplace schema: `supabase/schema.sql`
