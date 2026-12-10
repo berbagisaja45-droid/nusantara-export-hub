@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.supply-chain-api]
 verify_jwt = false
+
+[functions.trade-data-ingest]
+verify_jwt = true
