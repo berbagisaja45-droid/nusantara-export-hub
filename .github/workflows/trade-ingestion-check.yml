@@ -1,0 +1,29 @@
+name: Validate trade ingestion function
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/trade-data-ingest/**'
+      - '.github/workflows/trade-ingestion-check.yml'
+  pull_request:
+    paths:
+      - 'supabase/functions/trade-data-ingest/**'
+      - '.github/workflows/trade-ingestion-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/trade-data-ingest/index.ts
+      - name: Run ingestion validation tests
+        run: deno test --allow-net supabase/functions/trade-data-ingest/index_test.ts
