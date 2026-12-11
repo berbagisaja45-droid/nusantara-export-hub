@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Governance & Provenance | Nusantara Export Hub</title>
+<meta name="description" content="Kerangka tata kelola, asal-usul, kualitas, metodologi, dan status data perdagangan Nusantara Export Hub.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#103d2c">
+<link rel="canonical" href="https://berbagisaja45-droid.github.io/nusantara-export-hub/data-governance.html">
+<link rel="stylesheet" href="styles.css?v=20261211-governance">
+<style>
+.gov-hero{background:linear-gradient(120deg,#103d2c,#285b40);color:#fff;padding:58px max(6%,calc((100% - 1120px)/2))}
+.gov-hero small{letter-spacing:2px;color:#d9ae58;font-weight:700}.gov-hero h1{font:clamp(34px,5vw,54px)/1.1 Georgia,serif;max-width:850px;margin:14px 0}.gov-hero p{max-width:760px;line-height:1.8;color:#e0e9e1}
+.gov-wrap{max-width:1120px;margin:auto;padding:42px 22px 70px}.gov-note{padding:16px 18px;border-left:4px solid #b48a35;background:#fff8e8;color:#594a2b;font-size:13px;line-height:1.7;margin:22px 0}
+.gov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}.gov-card{border:1px solid #dfe7dc;border-radius:9px;padding:22px;background:#fff}.gov-card h2{font:24px Georgia;color:#1e5039;margin:0 0 10px}.gov-card p,.gov-card li{font-size:13px;line-height:1.75;color:#5d6e62}.gov-card ul{padding-left:19px;margin-bottom:0}
+.gov-table-wrap{overflow-x:auto;border:1px solid #dfe7dc;border-radius:8px;margin:20px 0}table{border-collapse:collapse;width:100%;min-width:680px;background:#fff}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #e7ece5;font-size:12px;line-height:1.6}th{background:#edf3e9;color:#1e5039}td:first-child{font-weight:700;color:#254c36}
+.gov-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0}.gov-step{background:#f5f7f2;border-top:3px solid #b48a35;padding:16px 13px}.gov-step b{font:22px Georgia;color:#1e5039}.gov-step h3{font-size:13px;margin:8px 0}.gov-step p{font-size:11px;line-height:1.6;color:#657469}
+.gov-footer{background:#0b2d21;color:#d9e4da;padding:28px max(6%,calc((100% - 1120px)/2));font-size:12px}
+@media(max-width:760px){.gov-grid{grid-template-columns:1fr}.gov-flow{grid-template-columns:1fr 1fr}.gov-hero{padding:42px 22px}}
+@media(max-width:420px){.gov-flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav aria-label="Navigasi utama"><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="west-sumatra-export-opportunity-radar.html">Opportunity Radar</a><a href="export-intelligence.html">Trade Data</a><a href="data-governance.html" aria-current="page">Data Governance</a></nav><a class="button" href="buyer.html">Buyer desk ↗</a></header>
+<main>
+<section class="gov-hero"><small>TRUST · TRACEABILITY · REPRODUCIBILITY</small><h1>Evidence before insight. Provenance before publication.</h1><p>Kerangka tata kelola data Nusantara Export Hub menjelaskan bagaimana data perdagangan dan profil pemasok seharusnya ditelusuri, diperiksa, diberi konteks, dan dipublikasikan. Tujuannya bukan sekadar menampilkan angka, tetapi membuat setiap klaim dapat diperiksa kembali.</p></section>
+<div class="gov-wrap">
+<div class="gov-note"><strong>Status implementasi:</strong> halaman ini mendokumentasikan standar tata kelola yang digunakan sebagai acuan pengembangan. Halaman ini tidak menyatakan bahwa seluruh sumber eksternal telah terhubung, seluruh data telah diverifikasi, atau pipeline produksi Supabase telah aktif. Status koneksi dan hasil ingest hanya boleh ditampilkan berdasarkan pemeriksaan sistem yang benar-benar berhasil.</div>
+<h2>01 · Data lifecycle</h2>
+<p>Setiap dataset melewati tahapan yang terpisah. Data tidak boleh dianggap siap analisis hanya karena berhasil diunggah.</p>
+<div class="gov-flow">
+<div class="gov-step"><b>01</b><h3>Register source</h3><p>Catat penerbit, URL, lisensi, frekuensi, dan cakupan.</p></div>
+<div class="gov-step"><b>02</b><h3>Ingest</h3><p>Simpan batch, waktu, checksum, dan identitas proses.</p></div>
+<div class="gov-step"><b>03</b><h3>Validate</h3><p>Periksa format, duplikasi, kode, periode, dan nilai.</p></div>
+<div class="gov-step"><b>04</b><h3>Review</h3><p>Tinjau anomali, definisi, revisi, dan kelengkapan.</p></div>
+<div class="gov-step"><b>05</b><h3>Publish</h3><p>Publikasikan dengan metodologi dan batasan yang jelas.</p></div>
+</div>
+<h2>02 · Minimum provenance contract</h2>
+<div class="gov-table-wrap"><table><thead><tr><th>Field</th><th>Makna</th><th>Aturan publikasi</th></tr></thead><tbody>
+<tr><td>source_id</td><td>Identitas sumber yang stabil</td><td>Harus merujuk ke registry sumber.</td></tr>
+<tr><td>publisher</td><td>Instansi atau organisasi penerbit</td><td>Gunakan nama resmi penerbit.</td></tr>
+<tr><td>source_url</td><td>Lokasi dokumen atau endpoint asal</td><td>URL HTTPS; jangan mengarang tautan.</td></tr>
+<tr><td>retrieved_at</td><td>Waktu data diambil</td><td>Timestamp UTC/offset yang konsisten.</td></tr>
+<tr><td>period_start / period_end</td><td>Periode observasi</td><td>Bedakan periode data dari tanggal publikasi.</td></tr>
+<tr><td>reporter / partner</td><td>Negara atau wilayah pelapor dan mitra</td><td>Gunakan kode standar yang terdokumentasi.</td></tr>
+<tr><td>hs_code / hs_revision</td><td>Klasifikasi produk</td><td>Simpan kode sebagai string; revisi wajib dicatat.</td></tr>
+<tr><td>trade_flow</td><td>Ekspor, impor, atau re-ekspor</td><td>Definisi harus konsisten lintas sumber.</td></tr>
+<tr><td>unit / currency</td><td>Satuan kuantitas dan mata uang</td><td>Jangan menggabungkan nilai beda satuan tanpa konversi terdokumentasi.</td></tr>
+<tr><td>checksum</td><td>Fingerprint berkas atau payload</td><td>Gunakan untuk mendeteksi perubahan konten.</td></tr>
+<tr><td>methodology_version</td><td>Versi transformasi atau indikator</td><td>Perubahan rumus menghasilkan versi baru.</td></tr>
+</tbody></table></div>
+<h2>03 · Quality gates</h2>
+<div class="gov-grid">
+<article class="gov-card"><h2>Structural validity</h2><ul><li>Header dan tipe data sesuai kontrak.</li><li>Rentang tanggal dan periode valid.</li><li>Kode HS dan kode negara tidak diperlakukan sebagai angka.</li><li>Duplikasi natural key ditandai, bukan diam-diam dihapus.</li></ul></article>
+<article class="gov-card"><h2>Statistical plausibility</h2><ul><li>Nilai negatif dan nilai ekstrem ditinjau menurut definisi indikator.</li><li>Missing value tidak otomatis diubah menjadi nol.</li><li>Perubahan tajam dibanding periode sebelumnya ditandai untuk review.</li><li>Agregat diperiksa terhadap total komponennya.</li></ul></article>
+<article class="gov-card"><h2>Comparability</h2><ul><li>Perubahan HS revision dicatat dan dipetakan secara eksplisit.</li><li>Nilai nominal dan riil tidak dicampur.</li><li>Re-ekspor dibedakan dari ekspor domestik jika sumber mendukungnya.</li><li>Perbedaan definisi antar penerbit disampaikan.</li></ul></article>
+<article class="gov-card"><h2>Publication control</h2><ul><li>Draft, reviewed, approved, dan published adalah status berbeda.</li><li>Setiap revisi menyimpan versi dan alasan perubahan.</li><li>Angka tanpa sumber atau denominator tidak dipublikasikan sebagai indikator final.</li><li>Catatan metodologi dan keterbatasan menyertai hasil.</li></ul></article>
+</div>
+<h2>04 · Status data yang harus dibedakan</h2>
+<div class="gov-table-wrap"><table><thead><tr><th>Status</th><th>Arti</th><th>Boleh digunakan untuk</th></tr></thead><tbody>
+<tr><td>Registered</td><td>Sumber tercatat, belum ada batch tervalidasi.</td><td>Inventaris sumber saja.</td></tr>
+<tr><td>Ingested</td><td>Batch diterima sistem, validasi belum selesai.</td><td>Monitoring proses internal.</td></tr>
+<tr><td>Validated</td><td>Pemeriksaan struktural dan aturan kualitas lulus.</td><td>Analisis internal dengan catatan review.</td></tr>
+<tr><td>Reviewed</td><td>Anomali, definisi, dan cakupan telah ditinjau.</td><td>Persiapan publikasi.</td></tr>
+<tr><td>Published</td><td>Disetujui untuk penggunaan publik dengan metadata.</td><td>Dashboard dan laporan publik.</td></tr>
+<tr><td>Superseded / Rejected</td><td>Digantikan versi baru atau tidak memenuhi standar.</td><td>Audit trail; bukan angka aktif.</td></tr>
+</tbody></table></div>
+<h2>05 · Prinsip analisis yang tidak boleh dilanggar</h2>
+<div class="gov-grid">
+<article class="gov-card"><h2>Missing is not zero</h2><p>Data yang tidak tersedia harus tetap missing. Nol hanya sah jika sumber menyatakan nilai nol atau definisi pengukuran memang menghasilkan nol.</p></article>
+<article class="gov-card"><h2>Comparable windows</h2><p>Growth, CAGR, dan ranking lintas waktu hanya dihitung ketika periode, unit, cakupan, dan klasifikasi cukup sebanding. Tahun yang hilang harus ditampilkan.</p></article>
+<article class="gov-card"><h2>Separate observation and inference</h2><p>Nilai yang dilaporkan sumber dibedakan dari hasil transformasi, estimasi, proyeksi, dan rekomendasi model.</p></article>
+<article class="gov-card"><h2>Human accountability</h2><p>Rekomendasi peluang ekspor atau pencocokan buyer adalah dukungan keputusan, bukan jaminan permintaan, kepatuhan, kapasitas, atau transaksi.</p></article>
+</div>
+<p class="gov-note"><strong>Catatan penting:</strong> ketersediaan fitur antarmuka tidak membuktikan integrasi backend. Status koneksi database, autentikasi, sinkronisasi, dan deployment fungsi harus dibuktikan melalui health check serta log yang berasal dari proyek produksi yang tepat.</p>
+<p><a href="west-sumatra-export-opportunity-radar.html">Kembali ke Export Opportunity Radar →</a> · <a href="trade-data-ingestion.html">Buka Data Ingestion →</a></p>
+</div>
+</main>
+<footer class="gov-footer"><strong>NUSANTARA EXPORT HUB</strong><p>Data governance is a product capability, not a marketing claim.</p><a href="index.html" style="color:#fff">Home</a> · <a href="buyer.html" style="color:#fff">Buyer desk</a></footer>
+</body></html>
