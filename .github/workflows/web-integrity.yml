@@ -2,7 +2,7 @@ name: Validate website integrity
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/check_web_links.py', '.github/workflows/web-integrity.yml']
+    paths: ['web/**', 'scripts/check_web_links.py', 'scripts/security_hygiene.py', '.github/workflows/web-integrity.yml']
   pull_request:
     paths: ['web/**', 'scripts/check_web_links.py', '.github/workflows/web-integrity.yml']
   workflow_dispatch:
