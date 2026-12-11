@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate local website links and anchors
         run: python3 scripts/check_web_links.py
-      - name: Validate JavaScript syntax
+      - name: Audit browser asset security hygiene\n        run: python3 scripts/security_hygiene.py\n      - name: Validate JavaScript syntax
         run: |
           node --check web/admin.js
           node --check web/app.js
