@@ -1,0 +1,21 @@
+name: Validate website integrity
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'scripts/check_web_links.py', '.github/workflows/web-integrity.yml']
+  pull_request:
+    paths: ['web/**', 'scripts/check_web_links.py', '.github/workflows/web-integrity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate local website links and anchors
+        run: python3 scripts/check_web_links.py
+      - name: Validate JavaScript syntax
+        run: |
+          node --check web/admin.js
+          node --check web/app.js
