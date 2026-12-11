@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate local href/src references in the static web site."""
 from html.parser import HTMLParser
+from xml.etree import ElementTree
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import sys
