@@ -2,7 +2,7 @@ name: Validate website integrity
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/check_web_links.py', 'scripts/security_hygiene.py', '.github/workflows/web-integrity.yml']
+    paths: ['web/**', 'scripts/check_web_links.py', 'scripts/security_hygiene.py', 'scripts/accessibility_baseline.py', '.github/workflows/web-integrity.yml']
   pull_request:
     paths: ['web/**', 'scripts/check_web_links.py', 'scripts/security_hygiene.py', '.github/workflows/web-integrity.yml']
   workflow_dispatch:
@@ -17,6 +17,8 @@ jobs:
         run: python3 scripts/check_web_links.py
       - name: Audit browser asset security hygiene
         run: python3 scripts/security_hygiene.py
+      - name: Audit accessibility and page metadata baseline
+        run: python3 scripts/accessibility_baseline.py
       - name: Validate JavaScript syntax
         run: |
           node --check web/admin.js
