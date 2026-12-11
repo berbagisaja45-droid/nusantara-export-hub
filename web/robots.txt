@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /trade-data-ingestion.html
+Disallow: /reset-password.html
+
+Sitemap: https://berbagisaja45-droid.github.io/nusantara-export-hub/sitemap.xml
