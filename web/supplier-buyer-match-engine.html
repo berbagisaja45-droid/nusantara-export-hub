@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier–Buyer Match Engine | Nusantara Export Hub</title>
+<meta name="description" content="Ruang kerja pencocokan pemasok dan kebutuhan pembeli ekspor berbasis kesesuaian produk, kapasitas, volume, sertifikasi, negara tujuan dan bukti.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://berbagisaja45-droid.github.io/nusantara-export-hub/supplier-buyer-match-engine.html">
+<link rel="stylesheet" href="styles.css?v=20261214-match"><style>
+:root{--g:#103d2c;--l:#2c6a48;--gold:#d9ae58;--paper:#f5f8f3}body{background:var(--paper);color:#1b3025;font-family:Arial,sans-serif;margin:0}header{background:var(--g);color:white;padding:18px clamp(16px,5vw,64px);display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}header a{color:white;text-decoration:none}main{max-width:1120px;margin:auto;padding:32px 18px 70px}.hero{padding:22px 0 28px}.eyebrow{color:var(--l);font-size:11px;letter-spacing:2px;font-weight:bold}.hero h1{font-size:clamp(30px,5vw,48px);color:var(--g);margin:10px 0}.hero p{color:#617267;line-height:1.7;max-width:800px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:white;border:1px solid #dce6dc;border-radius:12px;padding:20px;box-shadow:0 8px 24px #163d2c0a}.panel h2{font-size:18px;color:var(--g);margin:0 0 14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-size:12px;font-weight:bold;color:#53675a}input,select{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd8cc;border-radius:7px;margin-top:6px;background:#fff;color:#20362a}button{border:0;background:var(--g);color:white;padding:12px 17px;border-radius:7px;font-weight:bold;cursor:pointer;margin:12px 8px 0 0}button.alt{background:#eaf1e8;color:var(--g);border:1px solid #cbd8cc}.muted{color:#68796e;font-size:12px;line-height:1.6}.result{margin-top:18px}.score{font-size:32px;color:var(--l);font-weight:bold}.bar{height:9px;background:#e7eee7;border-radius:20px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;background:var(--l);width:0}.pill{display:inline-block;background:#edf4eb;color:#315d40;border-radius:20px;padding:5px 9px;font-size:11px}.warning{background:#fff8e8;border:1px solid #ead8a9;padding:12px;border-radius:8px;font-size:12px;line-height:1.6}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;border-bottom:1px solid #e5ebe4;padding:10px 7px}th{color:#617267}@media(max-width:720px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head><body>
+<header><a href="index.html"><b>NUSANTARA EXPORT HUB</b></a><a href="index.html">← Kembali ke beranda</a></header>
+<main><section class="hero"><div class="eyebrow">COMMERCIAL INTELLIGENCE WORKSPACE</div><h1>Supplier–Buyer Match Engine</h1><p>Uji kecocokan penawaran pemasok dengan kebutuhan pembeli secara transparan. Mesin ini memberi skor penyaringan awal—bukan verifikasi buyer, sertifikat, atau jaminan transaksi.</p></section>
+<div class="grid">
+<section class="panel"><h2>Profil pemasok</h2><div class="fields">
+<label>Produk / komoditas<input id="product" placeholder="Kopi arabika, gambir, rempah..."></label>
+<label>Kode HS6<input id="hs" inputmode="numeric" maxlength="6" placeholder="090111"></label>
+<label>Kapasitas tersedia (ton/bulan)<input id="capacity" type="number" min="0" step=".1" placeholder="10"></label>
+<label>Harga penawaran per unit (USD)<input id="price" type="number" min="0" step=".01" placeholder="5.50"></label>
+<label>Negara asal<input id="origin" value="Indonesia"></label>
+<label>Kesiapan dokumen<select id="docs"><option value="0">Belum dinilai</option><option value="1">Dokumen dasar tersedia</option><option value="2">Dokumen ekspor siap</option><option value="3">Telah diverifikasi pihak berwenang</option></select></label>
+<label>Sertifikasi yang tersedia<input id="cert" placeholder="Halal, HACCP, Organic..."></label>
+<label>Minimum order pemasok (ton)<input id="moq" type="number" min="0" step=".1" placeholder="1"></label>
+</div></section>
+<section class="panel"><h2>Permintaan pembeli</h2><div class="fields">
+<label>Negara tujuan<input id="destination" placeholder="Malaysia, Jepang, UAE..."></label>
+<label>Produk yang dicari<input id="buyerProduct" placeholder="Nama produk buyer"></label>
+<label>HS6 yang diminta<input id="buyerHs" inputmode="numeric" maxlength="6" placeholder="090111"></label>
+<label>Volume permintaan (ton/bulan)<input id="volume" type="number" min="0" step=".1" placeholder="5"></label>
+<label>Target harga maksimum (USD/unit)<input id="maxPrice" type="number" min="0" step=".01" placeholder="7"></label>
+<label>Sertifikasi wajib<input id="requiredCert" placeholder="Halal, HACCP..."></label>
+<label>Jadwal pengadaan<select id="schedule"><option value="0">Fleksibel / belum diketahui</option><option value="1">Dalam 3–6 bulan</option><option value="2">Dalam 1–3 bulan</option><option value="3">Segera (≤ 30 hari)</option></select></label>
+<label>Identitas buyer / referensi<input id="buyerRef" placeholder="Nama badan usaha / URL sumber"></label>
+</div></section>
+<section class="panel wide"><h2>Hasil pencocokan & bukti</h2><div class="warning">Masukkan data berdasarkan dokumen atau komunikasi yang dapat diperiksa. Jangan memasukkan data pribadi sensitif. Hasil dihitung di browser dan tidak dikirim ke server.</div>
+<div id="result" class="result muted">Isi profil pemasok dan permintaan pembeli, lalu pilih “Hitung kecocokan”.</div>
+<button id="run">Hitung kecocokan</button><button class="alt" id="csv">Ekspor hasil CSV</button><button class="alt" id="reset">Reset</button>
+</section>
+<section class="panel wide"><h2>Kerangka penilaian</h2><table><thead><tr><th>Dimensi</th><th>Bobot</th><th>Aturan penilaian</th></tr></thead><tbody>
+<tr><td>Kesamaan produk / HS6</td><td>30%</td><td>HS6 sama, atau nama produk sama jika HS6 belum tersedia.</td></tr><tr><td>Kecukupan volume</td><td>25%</td><td>Kapasitas pemasok dibanding permintaan buyer.</td></tr><tr><td>Kesesuaian harga</td><td>20%</td><td>Harga penawaran dibanding batas harga buyer.</td></tr><tr><td>Kesiapan dokumen</td><td>15%</td><td>Status dokumen yang diinput pemasok.</td></tr><tr><td>Sertifikasi</td><td>10%</td><td>Kesesuaian daftar sertifikasi wajib.</td></tr></tbody></table><p class="muted">Bobot adalah parameter penyaringan internal, bukan standar resmi pemerintah atau lembaga perdagangan. Data kosong menurunkan cakupan bukti dan tidak otomatis dianggap cocok.</p></section>
+</div></main>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id);let latest=null;
+const val=id=>($(id).value||'').trim();const num=id=>{const n=Number(val(id));return val(id)===''||!Number.isFinite(n)||n<0?null:n};
+function calc(){const p=val('product'),bp=val('buyerProduct'),hs=val('hs'),bhs=val('buyerHs'),cap=num('capacity'),vol=num('volume'),price=num('price'),max=num('maxPrice'),docs=Number(val('docs')),cert=val('cert').toLowerCase(),req=val('requiredCert').toLowerCase();
+let parts=[],known=0,score=0;function add(name,w,s,knownFlag){parts.push({name,w,s});if(knownFlag){known+=w;score+=w*s}}
+const productMatch=hs&&bhs?hs===bhs:(p&&bp?p.toLowerCase()===bp.toLowerCase():false);add('Produk / HS6',30,productMatch?1:0,!!(hs&&bhs||p&&bp));
+add('Volume',25,cap!==null&&vol!==null&&vol>0?Math.min(1,cap/vol):0,cap!==null&&vol!==null&&vol>0);
+add('Harga',20,price!==null&&max!==null&&max>0?Math.max(0,Math.min(1,(max-price)/max+1)):0,price!==null&&max!==null&&max>0);
+add('Dokumen',15,docs/3,docs>0);
+const certKnown=!!req;const certOK=!req||req.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).every(x=>cert.includes(x));add('Sertifikasi',10,certKnown?(certOK?1:0):0,certKnown);
+const coverage=known;const normalized=known?score/known*100:0;const match=parts.filter(x=>x.s===1).map(x=>x.name);
+latest={product:p,hs,destination:val('destination'),buyer:val('buyerRef'),score:Math.round(normalized),coverage,parts,generated:new Date().toISOString()};
+const missing=parts.filter(x=>!x.w||x.s===0).map(x=>x.name);
+$('result').innerHTML='<div class="score">'+latest.score+'/100</div><div class="bar"><span style="width:'+latest.score+'%"></span></div><p><span class="pill">Cakupan data '+coverage+'%</span> <span class="pill">'+(normalized>=80?'Kecocokan awal tinggi':normalized>=60?'Perlu negosiasi / pemeriksaan':'Kecocokan awal rendah')+'</span></p><table><tbody>'+parts.map(x=>'<tr><td>'+x.name+'</td><td>'+x.w+'%</td><td>'+Math.round(x.s*100)+'%</td></tr>').join('')+'</tbody></table><p class="muted">Kecocokan positif: '+(match.join(', ')||'belum ada')+'. Periksa: '+(missing.join(', ')||'seluruh dimensi terisi')+'. Tujuan: '+(val('destination')||'belum diisi')+'. Referensi buyer: '+(val('buyerRef')||'belum disertakan')+'.</p><p class="warning">Skor dinormalisasi hanya atas dimensi yang memiliki data. Cakupan '+coverage+'% berarti '+(100-coverage)+'% bobot belum didukung input yang cukup. Validasi identitas buyer, kapasitas, harga, sertifikat, HS, tarif, sanksi dan persyaratan impor tetap wajib dilakukan terpisah.</p>';
+}
+$('run').addEventListener('click',calc);
+$('csv').addEventListener('click',()=>{if(!latest){calc()}const rows=[['Metric','Weight','Score'],...latest.parts.map(x=>[x.name,x.w,x.s]),['Overall score',100,latest.score],['Evidence coverage',100,latest.coverage],['Product', '',latest.product],['HS6','',latest.hs],['Destination','',latest.destination],['Buyer reference','',latest.buyer],['Generated at','',latest.generated]];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='supplier-buyer-match.csv';a.click();URL.revokeObjectURL(a.href)});
+$('reset').addEventListener('click',()=>{document.querySelectorAll('input').forEach(x=>{if(x.id==='origin')x.value='Indonesia';else x.value=''});$('docs').value='0';$('schedule').value='0';$('result').textContent='Formulir direset.';latest=null});
+})();
+</script></body></html>
