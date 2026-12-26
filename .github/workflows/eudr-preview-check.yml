@@ -1,0 +1,93 @@
+name: EUDR dashboard preview checks
+on:
+  push:
+    branches: [eudr-dashboard-preview]
+    paths:
+      - 'web/eudr-dashboard.html'
+      - 'web/index.html'
+      - '.github/workflows/eudr-preview-check.yml'
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'Optional preview check note'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate EUDR dashboard HTML structure and local assets
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+          root = Path("web")
+          page = root / "eudr-dashboard.html"
+          if not page.is_file():
+              raise SystemExit("Missing web/eudr-dashboard.html")
+          source = page.read_text(encoding="utf-8")
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.stack=[]
+                  self.errors=[]
+                  self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  void={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+                  if tag not in void: self.stack.append(tag)
+                  for key in ("href","src"):
+                      value=attrs.get(key,"")
+                      if value and not value.startswith(("#","https://","http://","mailto:","tel:","data:","javascript:")):
+                          self.refs.append(value.split("#",1)[0].split("?",1)[0])
+              def handle_endtag(self, tag):
+                  if tag in self.stack:
+                      while self.stack:
+                          current=self.stack.pop()
+                          if current==tag: break
+          parser=Check()
+          parser.feed(source)
+          if parser.stack:
+              print("Unclosed HTML tags:", parser.stack)
+              sys.exit(1)
+          missing=[]
+          for ref in parser.refs:
+              if not ref: continue
+              target=(root/ref).resolve()
+              if not target.is_relative_to(root.resolve()) or not target.exists():
+                  missing.append(ref)
+          if missing:
+              print("Missing or unsafe local references:", sorted(set(missing)))
+              sys.exit(1)
+          required=["EUDR Compliance Workspace","Farm & plot overview","Supplier & farm register","Production lots & shipment allocation","DEMO PREVIEW"]
+          for term in required:
+              if term.lower() not in source.lower():
+                  raise SystemExit(f"Missing required dashboard section: {term}")
+          print("EUDR HTML structure, local references and required sections passed.")
+          PY
+      - name: Check dashboard page is linked from the main navigation
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html=Path("web/index.html").read_text(encoding="utf-8")
+          if 'href="eudr-dashboard.html"' not in html:
+              raise SystemExit("EUDR dashboard link is missing from web/index.html")
+          print("Main dashboard link check passed.")
+          PY
+      - name: Package preview for manual review
+        run: |
+          mkdir -p preview
+          cp web/eudr-dashboard.html preview/
+          cp web/index.html preview/
+          cp web/styles.css preview/
+          if [ -d web/assets ]; then cp -R web/assets preview/; fi
+          cd preview && zip -qr ../eudr-dashboard-preview.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eudr-dashboard-preview
+          path: eudr-dashboard-preview.zip
+          retention-days: 7
