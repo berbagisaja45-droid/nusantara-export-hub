@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EudrFieldApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
