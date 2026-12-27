@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.trade-data-ingest]
 verify_jwt = true
+
+[functions.eudr-admin-api]
+verify_jwt = true
