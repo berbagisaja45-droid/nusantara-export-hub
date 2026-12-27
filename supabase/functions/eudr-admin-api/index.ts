@@ -1,7 +1,13 @@
 // EUDR administrative read API. Service credentials remain server-side.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 
-const allowedOrigin = "https://berbagisaja45-droid.github.io";
+const allowedOrigins = new Set([
+  "https://berbagisaja45-droid.github.io",
+  "http://127.0.0.1:5500",
+  "http://localhost:5500",
+  "http://127.0.0.1:3000",
+  "http://localhost:3000"
+]);
 const cors = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
@@ -11,7 +17,7 @@ const cors = {
   "Cache-Control": "no-store"
 };
 const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
+  new Response(JSON.stringify(body), { status, headers: corsFor(null) });
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -64,5 +70,5 @@ Deno.serve(async (req: Request) => {
     return json(503,{ok:false,error:"One or more EUDR data sources are unavailable.",tables:failed.map(x=>x.key)});
   }
   const data = Object.fromEntries(results.map(x=>[x.key,x.data]));
-  return json(200,{ok:true,generated_at:new Date().toISOString(),data});
+  return new Response(JSON.stringify({ok:true,generated_at:new Date().toISOString(),data}), { status:200, headers:cors });
 });
