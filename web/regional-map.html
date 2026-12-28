@@ -30,7 +30,13 @@
  async function selectRegion(r){
   setStatus('Memuat batas wilayah '+r.name+'...');
   try{
-   if(!r.has_path)throw new Error('No boundary available');
+   if(!r.has_path){
+    if(activeLayer){map.removeLayer(activeLayer);activeLayer=null;}
+    if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng)))map.setView([Number(r.lat),Number(r.lng)],9);
+    renderList();
+    setStatus('Batas administratif '+r.name+' belum tersedia pada sumber geospasial. Peta menampilkan pusat administratif sebagai referensi, bukan batas wilayah atau lokasi produsen.');
+    return;
+   }
    const res=await fetch(API+'/paths/'+encodeURIComponent(r.id)+'.json');
    if(!res.ok)throw new Error('Boundary '+res.status);
    const payload=await res.json();const geo=payload.data||payload;
