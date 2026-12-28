@@ -122,3 +122,29 @@ header nav{gap:14px;flex-wrap:wrap;justify-content:center}header nav a{font-size
 
 /* Mobile navigation: keep key sections reachable on phones */
 @media(max-width:700px){header nav{display:flex;order:3;width:100%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;justify-content:flex-start;gap:18px;padding:10px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}header nav a{flex:0 0 auto;white-space:nowrap;font-size:12px}header .button{padding:12px 14px;font-size:12px;white-space:nowrap}}
+
+
+/* Controlled QA fix: nested West Sumatra KPI cards */
+.v2-grid > .v2-panel .v2-kpis{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  min-width:0;
+}
+.v2-grid > .v2-panel .v2-kpi{
+  min-width:0;
+  padding:14px;
+  overflow-wrap:anywhere;
+}
+.v2-grid > .v2-panel .v2-kpi strong{
+  font-size:clamp(18px,2vw,26px);
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.v2-grid > .v2-panel .v2-kpi small{
+  line-height:1.35;
+}
+@media(max-width:520px){
+  .v2-grid > .v2-panel .v2-kpis{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
