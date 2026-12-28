@@ -62,7 +62,7 @@
    regions.sort((a,b)=>a.name.localeCompare(b.name,'id'));
    regions.forEach(r=>{if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng))){const m=L.circleMarker([Number(r.lat),Number(r.lng)],{radius:5,color:'#1e5039',weight:1,fillColor:'#477956',fillOpacity:.9}).bindPopup('<b>'+r.name+'</b><br>Pusat administratif wilayah<br><small>Bukan titik sentra produksi</small>');m.addTo(markers);}});
    renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat. Statistik pemasok dan produk bersumber dari rekaman terpublikasi; titik peta menunjukkan pusat administratif, bukan lokasi produsen. Pilih wilayah untuk melihat batasnya.');
-   if(regions.length)selectRegion(regions[0]);
+   setStatus(regions.length+' kabupaten/kota berhasil dimuat. Pilih wilayah pada daftar untuk memuat batas administratifnya. Statistik pemasok dan produk bersumber dari rekaman terpublikasi; titik peta menunjukkan pusat administratif.');
   }catch(e){setStatus('Daftar wilayah belum dapat diambil. Periksa koneksi internet lalu muat ulang halaman.');list.innerHTML='<p>Layanan data wilayah sementara tidak tersedia.</p>';}
  }
  search.addEventListener('input',renderList);init();
