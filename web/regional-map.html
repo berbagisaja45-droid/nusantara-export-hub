@@ -11,7 +11,7 @@
  const API='https://www.emsifa.com/api-wilayah-indonesia/v2';
  const map=L.map('regional-map').setView([-0.65,100.65],7);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
- let regions=[], activeLayer=null, markers=L.layerGroup().addTo(map), supplierStats=new Map(), productStats=new Map();
+ let regions=[], activeLayer=null, selectionRequest=0, markers=L.layerGroup().addTo(map), supplierStats=new Map(), productStats=new Map();
  const list=document.getElementById('region-list'), status=document.getElementById('map-status'), search=document.getElementById('region-search');
  const SUPABASE='https://qbvbiaiwlgldxbnkpoyz.supabase.co', KEY='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
  const norm=s=>String(s||'').toLocaleLowerCase('id').replace(/^kabupaten\\s+|^kota\\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -28,18 +28,30 @@
   });
  }
  async function selectRegion(r){
+  const requestId=++selectionRequest;
   setStatus('Memuat batas wilayah '+r.name+'...');
+  if(activeLayer){map.removeLayer(activeLayer);activeLayer=null;}
+  renderList();
   try{
-   if(!r.has_path)throw new Error('No boundary available');
+   if(!r.has_path){
+    if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng)))map.setView([Number(r.lat),Number(r.lng)],9);
+    if(requestId!==selectionRequest)return;
+    setStatus('Batas administratif '+r.name+' belum tersedia pada sumber geospasial. Peta menampilkan pusat administratif sebagai referensi, bukan batas wilayah atau lokasi produsen.');
+    return;
+   }
    const res=await fetch(API+'/paths/'+encodeURIComponent(r.id)+'.json');
    if(!res.ok)throw new Error('Boundary '+res.status);
-   const payload=await res.json();const geo=payload.data||payload;
-   if(activeLayer)map.removeLayer(activeLayer);
+   const payload=await res.json();
+   if(requestId!==selectionRequest)return;
+   const geo=payload.data||payload;
    activeLayer=L.geoJSON(geo,{style:{color:'#1e5039',weight:2,fillColor:'#d49b36',fillOpacity:.23}});
    activeLayer.addTo(map);map.fitBounds(activeLayer.getBounds(),{padding:[18,18]});
    activeLayer.code=r.id;renderList();
    setStatus(r.name+' dipilih. '+(supplierStats.get(norm(r.name))||0)+' verified supplier dan '+(productStats.get(norm(r.name))||0)+' published product tercatat untuk wilayah ini. Titik peta tetap menunjukkan pusat administratif, bukan alamat usaha.');
-  }catch(e){setStatus('Batas wilayah '+r.name+' belum dapat dimuat dari layanan geospasial. Coba pilih wilayah lain atau muat ulang.');}
+  }catch(e){
+   if(requestId!==selectionRequest)return;
+   setStatus('Batas wilayah '+r.name+' belum dapat dimuat dari layanan geospasial. Peta dasar dan daftar wilayah tetap tersedia; coba pilih wilayah lain atau muat ulang.');
+  }
  }
  async function loadRegionalRecords(){
   const headers={apikey:KEY};
@@ -61,8 +73,7 @@
    const payload=await res.json();regions=payload.data||payload;
    regions.sort((a,b)=>a.name.localeCompare(b.name,'id'));
    regions.forEach(r=>{if(Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lng))){const m=L.circleMarker([Number(r.lat),Number(r.lng)],{radius:5,color:'#1e5039',weight:1,fillColor:'#477956',fillOpacity:.9}).bindPopup('<b>'+r.name+'</b><br>Pusat administratif wilayah<br><small>Bukan titik sentra produksi</small>');m.addTo(markers);}});
-   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat. Statistik pemasok dan produk bersumber dari rekaman terpublikasi; titik peta menunjukkan pusat administratif, bukan lokasi produsen. Pilih wilayah untuk melihat batasnya.');
-   if(regions.length)selectRegion(regions[0]);
+   renderList();setStatus(regions.length+' kabupaten/kota berhasil dimuat. Pilih wilayah pada daftar untuk memuat batas administratifnya. Statistik pemasok dan produk bersumber dari rekaman terpublikasi; titik peta menunjukkan pusat administratif.');
   }catch(e){setStatus('Daftar wilayah belum dapat diambil. Periksa koneksi internet lalu muat ulang halaman.');list.innerHTML='<p>Layanan data wilayah sementara tidak tersedia.</p>';}
  }
  search.addEventListener('input',renderList);init();

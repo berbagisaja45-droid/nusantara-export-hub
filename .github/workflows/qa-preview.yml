@@ -1,0 +1,46 @@
+name: Build isolated QA preview bundle
+
+on:
+  push:
+    branches: [qa-controlled-ui-fixes]
+    paths:
+      - 'web/**'
+      - '.github/workflows/qa-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout QA branch
+        uses: actions/checkout@v4
+        with:
+          ref: qa-controlled-ui-fixes
+      - name: Verify preview entry points
+        run: |
+          test -f web/index.html
+          test -f web/export-intelligence.html
+          test -f web/regional-map.html
+          test -f web/marketplace.html
+          test -f web/producers.html
+      - name: Prepare isolated preview directory
+        run: |
+          rm -rf preview
+          mkdir -p preview
+          cp -R web/. preview/
+          printf '%s\n' 'QA PREVIEW ONLY - not production. Extract artifact and serve this directory locally.' > preview/QA-PREVIEW.txt
+          test -f preview/index.html
+          test -f preview/export-intelligence.html
+          test -f preview/regional-map.html
+          test -f preview/marketplace.html
+          test -f preview/producers.html
+      - name: Upload preview directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: nusantara-export-hub-qa-preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 7
