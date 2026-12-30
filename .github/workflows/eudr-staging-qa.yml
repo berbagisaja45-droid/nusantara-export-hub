@@ -1,0 +1,48 @@
+name: EUDR staging static QA
+on:
+  push:
+    branches: [eudr-staging-development]
+    paths:
+      - 'web/eudr-*.html'
+      - 'web/eudr-*.js'
+      - 'web/index.html'
+      - 'EUDR_STAGING_READINESS.md'
+      - '.github/workflows/eudr-staging-qa.yml'
+  pull_request:
+    branches: [main, eudr-pages-integration]
+    paths:
+      - 'web/eudr-*.html'
+      - 'web/eudr-*.js'
+      - 'web/index.html'
+      - 'EUDR_STAGING_READINESS.md'
+      - '.github/workflows/eudr-staging-qa.yml'
+permissions:
+  contents: read
+jobs:
+  static-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check EUDR module syntax
+        run: node --check web/eudr-data.js
+      - name: Verify EUDR entry points and safe public config
+        run: |
+          test -f web/eudr-dashboard.html
+          test -f web/eudr-data.js
+          test -f web/eudr-config.js
+          grep -q 'name="robots" content="noindex,nofollow"' web/eudr-dashboard.html
+          grep -q 'url: ""' web/eudr-config.js
+          grep -q 'publishableKey: ""' web/eudr-config.js
+          ! grep -Eiq 'service_role|sb_secret_' web/eudr-config.js
+          grep -q 'eudr-dashboard.html' web/index.html
+      - name: Verify demo disclosure and server-side API boundary
+        run: |
+          grep -q 'STAGING DATA' web/eudr-dashboard.html
+          grep -q 'eudr-admin-api' web/eudr-data.js
+          ! grep -Eiq 'service_role|sb_secret_' web/eudr-data.js
+          grep -q 'not a verified boundary' web/eudr-dashboard.html
+      - name: Verify readiness document exists
+        run: test -s EUDR_STAGING_READINESS.md
