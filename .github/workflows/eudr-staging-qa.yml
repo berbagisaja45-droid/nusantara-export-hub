@@ -9,7 +9,7 @@ on:
       - 'EUDR_STAGING_READINESS.md'
       - '.github/workflows/eudr-staging-qa.yml'
   pull_request:
-    branches: [main]
+    branches: [main, eudr-pages-integration]
     paths:
       - 'web/eudr-*.html'
       - 'web/eudr-*.js'
