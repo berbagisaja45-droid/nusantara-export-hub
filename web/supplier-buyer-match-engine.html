@@ -27,13 +27,13 @@ const $=id=>document.getElementById(id),W=[['Produk & spesifikasi',25],['Kapasit
 let suppliers=[];
 let dataMode='loading';
 async function loadPublishedSuppliers(){
- const url='https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/products?select='+encodeURIComponent('id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,currency,indicative_price,producers(business_name,regency_city)')+'&publication_status=eq.published&order=created_at.desc';
+ const url='https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/products?select='+encodeURIComponent('id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,currency,indicative_price,producers(business_name,regency_city)')+'&publication_status=eq.published&order=created_at.desc&limit=500';
  const key='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
  try{
   const res=await fetch(url,{headers:{apikey:key}});
   if(!res.ok)throw new Error('Catalog request failed: '+res.status);
-  const rows=await res.json();
-  suppliers=rows.map((x,i)=>{const p=x.producers||{};return {id:String(x.id||'CAT-'+i),name:p.business_name||'Supplier information pending',product:x.name||'',hs:String(x.hs_code||''),spec:[x.category,x.description].filter(Boolean).join(' '),capacity:x.monthly_capacity==null?null:Number(x.monthly_capacity),moq:x.moq==null?null:Number(x.moq),origin:x.origin_regency_city||'',location:p.regency_city||x.origin_regency_city||'',docs:[],certs:[],lead:null,markets:[],price:x.indicative_price==null?null:Number(x.indicative_price),currency:x.currency||'',note:'Published catalog record. Supplier claims and supporting evidence require separate review.'};});
+  const rows=await res.json();if(!Array.isArray(rows))throw new Error('Unexpected catalog response');
+  suppliers=rows.filter(x=>x&&x.id).map(x=>{const p=Array.isArray(x.producers)?(x.producers[0]||{}):(x.producers||{});return {id:String(x.id),name:p.business_name||'Supplier information pending',product:x.name||'',hs:String(x.hs_code||''),spec:[x.category,x.description].filter(Boolean).join(' '),capacity:x.monthly_capacity==null?null:Number(x.monthly_capacity),moq:x.moq==null?null:Number(x.moq),origin:x.origin_regency_city||'',location:p.regency_city||x.origin_regency_city||'',docs:[],certs:[],lead:null,markets:[],price:x.indicative_price==null?null:Number(x.indicative_price),currency:x.currency||'',note:'Published catalog record. Supplier claims and supporting evidence require separate review.'};});
   dataMode='live';
   $('data-state').textContent=suppliers.length+' published product record(s) loaded from the public catalog. Missing fields remain unverified.';
   if($('results'))$('results').innerHTML='<div class="empty">'+(suppliers.length?'Catalog loaded. Enter buyer requirements and run matching.':'No published supplier products are currently available. Add approved product listings to populate live matching.')+'</div>';
