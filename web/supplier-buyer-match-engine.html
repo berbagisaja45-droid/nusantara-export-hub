@@ -58,7 +58,7 @@ const reqDocs=[...list(r.docs),...list(r.certs).map(x=>'cert:'+x)];
 const available=[...(s.docs||[]).map(norm),...(s.certs||[]).map(x=>'cert:'+norm(x))];
 const missingDocs=reqDocs.filter(x=>!available.includes(x));
 const docScore=reqDocs.length?((reqDocs.length-missingDocs.length)/reqDocs.length):0;
-add('Kelengkapan dokumen',15,docScore,'Dokumen deklaratif: '+(s.docs.join(', ')||'tidak ada')+'; sertifikasi deklaratif: '+(s.certs.join(', ')||'tidak ada')+'.',missingDocs.length?'Belum tercatat: '+missingDocs.map(x=>x.replace(/^cert:/,'sertifikasi ')).join(', ')+'.':'Semua jenis dokumen/sertifikasi yang diminta tercatat; autentikasi, ruang lingkup dan validitas tetap perlu diperiksa.',reqDocs.length>0);
+add('Kelengkapan dokumen',15,docScore,'Dokumen deklaratif: '+(s.docs.join(', ')||'tidak ada')+'; sertifikasi deklaratif: '+(s.certs.join(', ')||'tidak ada')+'.',missingDocs.length?'Belum tercatat: '+missingDocs.map(x=>x.replace(/^cert:/,'sertifikasi ')).join(', ')+'.':'Semua jenis dokumen/sertifikasi yang diminta tercatat; autentikasi, ruang lingkup dan validitas tetap perlu diperiksa.',reqDocs.length>0&&available.length>0);
 const days=Number(r.delivery),lead=s.lead,ds=days>0&&lead!==null?Math.min(1,days/lead):0;
 add('Kesiapan pengiriman',15,ds,lead===null?'Lead time belum tersedia pada katalog; batas buyer '+days+' hari.':'Lead time deklaratif '+lead+' hari; batas buyer '+days+' hari.',lead===null?'Minta lead time tertulis, jadwal produksi, kesiapan logistik dan tanggal pengiriman.':lead<=days?'Lead time deklaratif masuk jendela; konfirmasi jadwal dan kapasitas logistik.':'Lead time melebihi jendela sekitar '+(lead-days)+' hari.',days>0&&lead!==null);
 const marketOK=(s.markets||[]).some(m=>norm(m)===norm(r.destination));
