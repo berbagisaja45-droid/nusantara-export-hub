@@ -93,11 +93,45 @@ footer b{letter-spacing:1.5px}
 @media(max-width:600px){.neh-hero-banner img{max-height:none}.neh-intro{padding:30px 18px}.neh-intro h1{font-size:39px}.neh-intro p{font-size:14px}.neh-trust-inner{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:13px}.neh-section{padding:45px 18px}.neh-core-grid{grid-template-columns:1fr}.neh-core-card{padding:20px;min-height:0}.neh-tool-grid{grid-template-columns:1fr 1fr}.neh-steps{grid-template-columns:1fr 1fr}.neh-step{padding:16px 13px}.neh-cta{padding:40px 20px}header .button{font-size:11px;padding:12px 13px}}
 @media(max-width:380px){.neh-tool-grid,.neh-steps{grid-template-columns:1fr}.neh-core-card{gap:12px}.neh-core-icon{flex-basis:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Calm, compact homepage navigation */
+.neh-header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px;padding:12px clamp(16px,4vw,56px)!important}
+.neh-header .brand{flex:0 0 auto;font-size:17px;letter-spacing:1.4px}
+.neh-primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.5vw,22px);flex:1;min-width:0}
+.neh-header .neh-primary-nav a{font-size:12px;font-weight:600;color:#53665b;text-decoration:none;padding:9px 0;white-space:nowrap}
+.neh-header .neh-primary-nav a:hover{color:var(--neh-leaf)}
+.neh-module-menu{position:relative;flex:0 0 auto}
+.neh-module-menu summary{list-style:none;cursor:pointer;border:1px solid #dce6dc;border-radius:7px;padding:10px 13px;color:var(--neh-forest);font-size:12px;font-weight:700;white-space:nowrap;background:#f8faf7}
+.neh-module-menu summary::-webkit-details-marker{display:none}
+.neh-module-menu summary:hover,.neh-module-menu[open] summary{background:#edf4eb;border-color:#bfd2c0}
+.neh-module-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(760px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px;background:#fff;border:1px solid #e2e9e2;border-radius:12px;box-shadow:0 18px 45px rgba(16,61,44,.15);z-index:200}
+.neh-module-panel div{display:flex;flex-direction:column;gap:9px}
+.neh-module-panel b{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--neh-leaf);padding-bottom:7px;border-bottom:1px solid #edf1eb}
+.neh-module-panel a{font-size:12px;color:#506257;text-decoration:none;line-height:1.35}
+.neh-module-panel a:hover{color:var(--neh-leaf);text-decoration:underline}
+.neh-header-cta{white-space:nowrap;flex:0 0 auto;padding:12px 16px!important;font-size:12px}
+@media(max-width:1050px){.neh-header{flex-wrap:wrap;gap:10px 16px}.neh-primary-nav{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;padding:2px 0 4px}.neh-module-menu{margin-left:auto}}
+@media(max-width:650px){.neh-header{padding:12px 16px!important}.neh-primary-nav{gap:18px}.neh-primary-nav a{font-size:11px!important}.neh-header-cta{padding:10px 12px!important}.neh-module-panel{grid-template-columns:repeat(2,minmax(0,1fr));max-height:70vh;overflow:auto}}
+@media(max-width:390px){.neh-header .brand{font-size:14px}.neh-header-cta{font-size:10px!important}.neh-module-panel{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="neh-topline">WEST SUMATRA, INDONESIA · LOCAL EXCELLENCE · GLOBAL OPPORTUNITY</div>
-<header><a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a><nav aria-label="Main navigation"><a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="export-readiness.html">Export Readiness</a><a href="global-buyer-intelligence.html">Global Buyer Intelligence</a><a href="destination-compliance.html">Market Compliance</a><a href="export-opportunity-intelligence.html">Opportunity Intelligence</a><a href="trade-intelligence-engine.html">Trade Intelligence Engine</a><a href="export-competitiveness-lab.html">Competitiveness Lab</a><a href="west-sumatra-export-opportunity-radar.html">Export Opportunity Radar</a><a href="producers.html">Suppliers</a><a href="buyer-catalog.html">Buyer Catalog</a><a href="export-intelligence.html">Trade Data</a><a href="bps-core-trade-intelligence.html">BPS Core Data</a><a href="bps-data-quality-workbench.html">BPS Data Quality</a><a href="trade-data-ingestion.html">Data Ingestion</a><a href="data-governance.html">Data Governance</a><a href="trade-source-registry.html">Source Registry</a><a href="hs-classification-intelligence.html">HS Classification</a><a href="trade-query-studio.html">Trade Query Studio</a><a href="market-access-intelligence.html">Market Access & Tariffs</a><a href="global-market-attractiveness.html">Global Market Engine</a><a href="export-potential-estimator.html">Export Potential Estimator</a><a href="export-competitiveness-analytics-lab.html">Competitiveness Analytics Lab</a><a href="supplier-buyer-match-engine.html">Supplier–Buyer Match Engine</a><a href="verified-trade-network.html">Verified Trade Network</a><a href="export-evidence-passport.html">Export Evidence Passport</a><a href="landed-cost-optimizer.html">Landed Cost Optimizer</a><a href="supply-chain.html">Tracking</a></nav><a class="button" href="buyer.html">Request a quote ↗</a></header>
+<header class="neh-header">
+<a class="brand" href="index.html">NUSANTARA <b>EXPORT HUB</b></a>
+<nav class="neh-primary-nav" aria-label="Main navigation">
+<a href="marketplace.html">Marketplace</a><a href="regional-map.html">Regional Map</a><a href="export-readiness.html">Export Readiness</a><a href="global-buyer-intelligence.html">Buyer Intelligence</a><a href="producers.html">Suppliers</a><a href="export-intelligence.html">Trade Data</a>
+</nav>
+<details class="neh-module-menu"><summary>Explore modules <span aria-hidden="true">⌄</span></summary>
+<div class="neh-module-panel">
+<div><b>Market & opportunity</b><a href="destination-compliance.html">Market Compliance</a><a href="export-opportunity-intelligence.html">Opportunity Intelligence</a><a href="west-sumatra-export-opportunity-radar.html">Export Opportunity Radar</a><a href="market-access-intelligence.html">Market Access & Tariffs</a><a href="global-market-attractiveness.html">Global Market Engine</a><a href="export-potential-estimator.html">Export Potential Estimator</a></div>
+<div><b>Trade data & governance</b><a href="trade-intelligence-engine.html">Trade Intelligence Engine</a><a href="bps-core-trade-intelligence.html">BPS Core Data</a><a href="bps-data-quality-workbench.html">BPS Data Quality</a><a href="trade-data-ingestion.html">Data Ingestion</a><a href="data-governance.html">Data Governance</a><a href="trade-source-registry.html">Source Registry</a><a href="hs-classification-intelligence.html">HS Classification</a><a href="trade-query-studio.html">Trade Query Studio</a></div>
+<div><b>Competitiveness & network</b><a href="export-competitiveness-lab.html">Competitiveness Lab</a><a href="export-competitiveness-analytics-lab.html">Competitiveness Analytics Lab</a><a href="supplier-buyer-match-engine.html">Supplier–Buyer Match Engine</a><a href="verified-trade-network.html">Verified Trade Network</a><a href="buyer-catalog.html">Buyer Catalog</a></div>
+<div><b>Evidence & logistics</b><a href="export-evidence-passport.html">Export Evidence Passport</a><a href="landed-cost-optimizer.html">Landed Cost Optimizer</a><a href="supply-chain.html">Shipment Tracking</a></div>
+</div></details>
+<a class="button neh-header-cta" href="buyer.html">Request a quote ↗</a>
+</header>
 <section class="neh-hero-banner" aria-label="Nusantara Export Hub original regional export banner"><img src="assets/Nusantara_ From Nature to Global Markets (1).png" alt="Original Nusantara Export Hub panorama featuring West Sumatra heritage, agricultural products and global shipping" fetchpriority="high"></section>
 <main>
 <section class="neh-intro"><div><div class="neh-eyebrow">Integrated export gateway · West Sumatra</div><h1>From local excellence to global markets.</h1><p>Nusantara Export Hub brings regional producers, export-ready products, buyer enquiries and supply-chain visibility into one connected platform — making it easier to discover, evaluate and connect with Indonesian suppliers.</p><div class="neh-hero-actions"><a class="button" href="buyer-catalog.html">Explore export products ↗</a><a class="button neh-secondary" href="producer-register.html">Join as a supplier</a></div></div><aside class="neh-side-note"><strong>One regional gateway. A world of opportunity.</strong><p>Start with a region, discover its producers and products, then connect through a structured request for quotation. Supplier credentials and commercial details should be reviewed before any transaction.</p></aside></section>
