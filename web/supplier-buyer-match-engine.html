@@ -18,17 +18,28 @@
 <label>Required certifications<input id="certs" value="" placeholder="Organic, Halal, HACCP (optional)"></label>
 <label>Origin preference<input id="origin" value="Indonesia" placeholder="Country / region"></label>
 <label>Product specification keywords<input id="spec" value="arabica, green bean" placeholder="grade, variety, process"></label>
-</div><div class="actions"><button class="btn" id="match">Find and compare suppliers</button><button class="btn alt" id="reset">Reset</button></div><p class="muted">Change the sample requirement to explore how the match explanations respond. Buyer input is processed in this browser.</p></section>
-<section class="panel"><h2>2. Candidate comparison</h2><p class="muted">Illustrative synthetic supplier records for demonstrating the matching logic. They are not real suppliers, verified offers or available inventory.</p><div id="results" class="results"><div class="empty">Select “Find and compare suppliers” to see the transparent comparison.</div></div><div class="actions"><button class="btn alt" id="csv">Export comparison CSV</button></div></section>
+</div><div class="actions"><button class="btn" id="match">Find and compare suppliers</button><button class="btn alt" id="reset">Reset</button></div><p class="muted" id="data-state">Loading published supplier products from the public catalog… Buyer input is processed in this browser.</p></section>
+<section class="panel"><h2>2. Candidate comparison</h2><p class="muted">Live published product records from the public catalog. Missing evidence is flagged as unknown; no demo suppliers are substituted.</p><div id="results" class="results"><div class="empty">Select “Find and compare suppliers” to see the transparent comparison.</div></div><div class="actions"><button class="btn alt" id="csv">Export comparison CSV</button></div></section>
 <section class="panel"><h2>3. How the score works</h2><table class="weights"><thead><tr><th>Dimension</th><th>Weight</th><th>What is compared</th></tr></thead><tbody><tr><td>Product & specification</td><td>25%</td><td>Product/HS6 and keyword overlap.</td></tr><tr><td>Capacity</td><td>20%</td><td>Available monthly volume against buyer need.</td></tr><tr><td>Origin & location</td><td>10%</td><td>Origin preference and declared location.</td></tr><tr><td>Document completeness</td><td>15%</td><td>Required document types reported as available.</td></tr><tr><td>Delivery readiness</td><td>15%</td><td>Stated lead time against requested window.</td></tr><tr><td>Destination fit</td><td>15%</td><td>Markets the supplier declares it can serve.</td></tr></tbody></table><div class="notice"><b>Interpretation:</b> The total score uses the full 100% weight. Missing information receives no points and is separately flagged; it is never silently removed from the denominator. A high score is only a screening result, not proof of identity, certification, stock, legal market access or transaction readiness.</div></section></main>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),W=[['Produk & spesifikasi',25],['Kapasitas',20],['Asal & lokasi',10],['Kelengkapan dokumen',15],['Kesiapan pengiriman',15],['Kesesuaian pasar tujuan',15]];
-const suppliers=[
-{id:'DEMO-SUP-01',name:'Demo Cooperative A',product:'Arabica coffee',hs:'090111',spec:'arabica green bean specialty',capacity:8,origin:'Indonesia',location:'Agam, West Sumatra',docs:['COO','phytosanitary'],certs:['organic'],lead:30,markets:['Japan','Malaysia','United States'],note:'Illustrative record; all values synthetic.'},
-{id:'DEMO-SUP-02',name:'Demo Exporter B',product:'Arabica coffee',hs:'090111',spec:'arabica green bean commercial',capacity:3,origin:'Indonesia',location:'Solok, West Sumatra',docs:['COO'],certs:[],lead:60,markets:['Malaysia','Singapore'],note:'Illustrative record; all values synthetic.'},
-{id:'DEMO-SUP-03',name:'Demo Spice & Agro C',product:'Robusta coffee',hs:'090111',spec:'robusta green bean',capacity:12,origin:'Indonesia',location:'Pasaman, West Sumatra',docs:['COO','phytosanitary','fumigation'],certs:['halal','haccp'],lead:25,markets:['Japan','UAE','Malaysia'],note:'Illustrative record; all values synthetic.'}
-];
+let suppliers=[];
+let dataMode='loading';
+async function loadPublishedSuppliers(){
+ const url='https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/products?select='+encodeURIComponent('id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,currency,indicative_price,producers(business_name,regency_city)')+'&publication_status=eq.published&order=created_at.desc';
+ const key='sb_publishable_73V0_NwW1j5pZTTdq15mwQ_irBusD0u';
+ try{
+  const res=await fetch(url,{headers:{apikey:key}});
+  if(!res.ok)throw new Error('Catalog request failed: '+res.status);
+  const rows=await res.json();
+  suppliers=rows.map((x,i)=>{const p=x.producers||{};return {id:String(x.id||'CAT-'+i),name:p.business_name||'Supplier information pending',product:x.name||'',hs:String(x.hs_code||''),spec:[x.category,x.description].filter(Boolean).join(' '),capacity:x.monthly_capacity==null?null:Number(x.monthly_capacity),moq:x.moq==null?null:Number(x.moq),origin:x.origin_regency_city||'',location:p.regency_city||x.origin_regency_city||'',docs:[],certs:[],lead:null,markets:[],price:x.indicative_price==null?null:Number(x.indicative_price),currency:x.currency||'',note:'Published catalog record. Supplier claims and supporting evidence require separate review.'};});
+  dataMode='live';
+  $('data-state').textContent=suppliers.length+' published product record(s) loaded from the public catalog. Missing fields remain unverified.';
+  if($('results'))$('results').innerHTML='<div class="empty">'+(suppliers.length?'Catalog loaded. Enter buyer requirements and run matching.':'No published supplier products are currently available. Add approved product listings to populate live matching.')+'</div>';
+ }catch(e){dataMode='unavailable';$('data-state').textContent='Live catalog could not be loaded. Matching is unavailable until the public catalog connection is restored.';$('results').innerHTML='<div class="empty">Live supplier data unavailable. No synthetic suppliers are substituted.</div>';}
+}
+
 let latest=[];
 const norm=s=>(s||'').toLowerCase().trim(),list=s=>s.split(/[,;]+/).map(norm).filter(Boolean),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function scoreSupplier(s,r){
@@ -39,26 +50,27 @@ const productKnown=!!r.product||!!r.hs||reqWords.length>0;
 const keywordScore=reqWords.length?overlap.length/reqWords.length:(productExact?1:0);
 const ps=hsMatch?(0.65+0.35*keywordScore):(productExact?Math.max(.7,keywordScore):keywordScore);
 add('Produk & spesifikasi',25,ps,'HS6 '+(hsMatch?'cocok':r.hs?'tidak cocok':'tidak diberikan')+'; nama produk '+(productExact?'cocok':'belum identik')+'; '+overlap.length+'/'+reqWords.length+' kata spesifikasi cocok.',ps>=.999?'Kesesuaian awal baik; tetap periksa grade, varietas dan spesifikasi teknis.':'Periksa HS6, nama produk, grade, varietas dan spesifikasi teknis sebelum shortlist.',productKnown);
-const vol=Number(r.volume),cap=s.capacity,cs=vol>0?Math.min(1,cap/vol):0;
-add('Kapasitas',20,cs,'Kapasitas deklaratif '+cap+' ton/bulan dibanding kebutuhan '+vol+' ton/bulan.',cap>=vol?'Kapasitas deklaratif mencukupi; minta bukti produksi dan alokasi stok.':'Kekurangan indikatif '+Math.max(0,vol-cap).toFixed(1)+' ton/bulan.',vol>0);
-const originMatch=!r.origin||norm(s.origin).includes(norm(r.origin))||norm(s.location).includes(norm(r.origin));
-add('Asal & lokasi',10,originMatch?1:0,'Asal '+s.origin+'; lokasi '+s.location+'.',originMatch?'Asal sesuai preferensi yang dimasukkan.':'Asal/lokasi tidak sesuai preferensi; konfirmasi asal lot dan fasilitas.',!!s.origin&&!!s.location);
+const vol=Number(r.volume),cap=s.capacity,cs=vol>0&&cap!==null?Math.min(1,cap/vol):0;
+add('Kapasitas',20,cs,cap===null?'Kapasitas bulanan tidak tersedia pada katalog.':'Kapasitas deklaratif '+cap+' ton/bulan dibanding kebutuhan '+vol+' ton/bulan.',cap===null?'Minta produsen menyampaikan kapasitas bulanan dan bukti alokasi.':cap>=vol?'Kapasitas deklaratif mencukupi; minta bukti produksi dan alokasi stok.':'Kekurangan indikatif '+Math.max(0,vol-cap).toFixed(1)+' ton/bulan.',vol>0&&cap!==null);
+const originMatch=!!r.origin&&(norm(s.origin).includes(norm(r.origin))||norm(s.location).includes(norm(r.origin)));
+add('Asal & lokasi',10,originMatch?1:0,'Asal/lokasi katalog: '+(s.origin||'tidak tersedia')+'; '+(s.location||'lokasi tidak tersedia')+'.',originMatch?'Lokasi sesuai preferensi teks; konfirmasi asal lot dan fasilitas.':'Asal/lokasi belum terbukti sesuai preferensi; konfirmasi lokasi produksi dan asal lot.',!!s.origin&&!!s.location&&!!r.origin);
 const reqDocs=[...list(r.docs),...list(r.certs).map(x=>'cert:'+x)];
-const available=[...s.docs.map(norm),...s.certs.map(x=>'cert:'+norm(x))];
+const available=[];
 const missingDocs=reqDocs.filter(x=>!available.includes(x));
 const docScore=reqDocs.length?((reqDocs.length-missingDocs.length)/reqDocs.length):0;
 add('Kelengkapan dokumen',15,docScore,'Dokumen deklaratif: '+(s.docs.join(', ')||'tidak ada')+'; sertifikasi deklaratif: '+(s.certs.join(', ')||'tidak ada')+'.',missingDocs.length?'Belum tercatat: '+missingDocs.map(x=>x.replace(/^cert:/,'sertifikasi ')).join(', ')+'.':'Semua jenis dokumen/sertifikasi yang diminta tercatat; autentikasi, ruang lingkup dan validitas tetap perlu diperiksa.',reqDocs.length>0);
-const days=Number(r.delivery),ds=days>0?Math.min(1,days/s.lead):0;
-add('Kesiapan pengiriman',15,ds,'Lead time deklaratif '+s.lead+' hari; batas buyer '+days+' hari.',s.lead<=days?'Lead time deklaratif masuk jendela; konfirmasi jadwal dan kapasitas logistik.':'Lead time melebihi jendela sekitar '+(s.lead-days)+' hari.',days>0);
-const marketOK=s.markets.some(m=>norm(m)===norm(r.destination));
-add('Kesesuaian pasar tujuan',15,marketOK?1:0,'Pasar yang dinyatakan: '+s.markets.join(', ')+'.',marketOK?'Tujuan tercantum dalam pasar yang dinyatakan pemasok.':'Pasar tujuan belum tercantum; periksa aturan impor, tarif, izin dan pengalaman ekspor.',!!r.destination);
+const days=Number(r.delivery),ds=0;
+add('Kesiapan pengiriman',15,ds,'Lead time belum tersedia pada katalog; batas buyer '+days+' hari.','Minta lead time tertulis, jadwal produksi, kesiapan logistik dan tanggal pengiriman.',false);
+const marketOK=false;
+add('Kesesuaian pasar tujuan',15,0,'Daftar pasar ekspor yang dilayani belum tersedia pada katalog publik.','Konfirmasi pengalaman ekspor ke '+(r.destination||'negara tujuan')+' dan periksa persyaratan impor, tarif serta izin.',false);
 const total=dims.reduce((a,d)=>a+d.w*d.score,0);
 return {...s,total:Math.round(total),dims,missing: dims.filter(d=>!d.known||d.score<.999).length};
 }
-function run(){const r={product:$('product').value.trim(),hs:$('hs').value.trim(),destination:$('destination').value.trim(),volume:Number($('volume').value),delivery:Number($('delivery').value),docs:$('docs').value,certs:$('certs').value,origin:$('origin').value.trim(),spec:$('spec').value.trim()};
+function run(){if(dataMode!=='live'){ $('results').innerHTML='<div class="empty">Live catalog data is not available. No matching result generated.</div>';return;}const r={product:$('product').value.trim(),hs:$('hs').value.trim(),destination:$('destination').value.trim(),volume:Number($('volume').value),delivery:Number($('delivery').value),docs:$('docs').value,certs:$('certs').value,origin:$('origin').value.trim(),spec:$('spec').value.trim()};
 latest=suppliers.map(s=>scoreSupplier(s,r)).sort((a,b)=>b.total-a.total);
 $('results').innerHTML=latest.map((s,i)=>'<article class="candidate"><div class="candidate-top"><div><h3>'+(i+1)+'. '+esc(s.name)+'</h3><span class="tag">'+esc(s.location)+'</span><span class="tag">'+esc(s.origin)+'</span><span class="tag">DEMO ONLY</span></div><div><div class="score">'+s.total+'/100</div><span class="status '+(s.total<60?'caution':'')+'">'+(s.total>=80?'Strong indicative fit':s.total>=60?'Review required':'Low indicative fit')+'</span></div></div><div class="metrics">'+s.dims.map(d=>'<div class="metric"><b>'+esc(d.name)+'</b><small>'+d.w+'% weight · '+Math.round(d.score*100)+'% dimension score</small><div class="bar"><span style="width:'+(d.score*100)+'%"></span></div></div>').join('')+'</div><div class="explain">'+s.dims.map(d=>'<section><b>'+esc(d.name)+'</b><p>'+esc(d.reason)+'</p><p><b>Gap / next check:</b> '+esc(d.gap)+'</p></section>').join('')+'</div></article>').join('');}
 $('match').addEventListener('click',run);$('reset').addEventListener('click',()=>{['product','hs','destination','volume','delivery','docs','certs','origin','spec'].forEach(id=>$(id).value='');latest=[];$('results').innerHTML='<div class="empty">Masukkan kebutuhan buyer lalu jalankan pencocokan.</div>'});
 $('csv').addEventListener('click',()=>{if(!latest.length){run()}const rows=[['supplier_id','supplier_name','total_score','dimension','weight','dimension_score','reason','gap']];latest.forEach(s=>s.dims.forEach(d=>rows.push([s.id,s.name,s.total,d.name,d.w,d.score,d.reason,d.gap])));const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='neh_explainable_supplier_matches.csv';a.click();URL.revokeObjectURL(a.href)});
+loadPublishedSuppliers();
 })();
 </script></body></html>
