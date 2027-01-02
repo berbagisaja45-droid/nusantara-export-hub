@@ -1,2 +1,1 @@
 reference_year,province_code,province_name,hs_code,hs_revision,partner_country_code,partner_country_name,trade_flow,trade_value_usd,netweight_kg,quantity_unit,source_batch_id,source_publisher,source_release,source_url,source_retrieved_at,data_status,is_estimated
-2021,13,Sumatera Barat,090111,HS 2017,156,China,export,1250000,85000,kg,REPLACE_WITH_BATCH_UUID,BPS,Annual export release,https://www.bps.go.id/,2027-01-02T00:00:00Z,FINAL,false
