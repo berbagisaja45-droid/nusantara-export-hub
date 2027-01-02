@@ -27,20 +27,16 @@ const $=id=>document.getElementById(id),W=[['Produk & spesifikasi',25],['Kapasit
 let suppliers=[];
 let dataMode='loading';
 async function loadPublishedSuppliers(){
- const base='https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/products?select='+encodeURIComponent('id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,currency,indicative_price,producers(business_name,regency_city)')+'&publication_status=eq.published&order=created_at.desc&limit=500';
+ const url='https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/products?select='+encodeURIComponent('id,name,category,description,origin_regency_city,hs_code,moq,monthly_capacity,currency,indicative_price,producers(business_name,regency_city)')+'&publication_status=eq.published&order=created_at.desc&limit=500';
  const key='sb_publishable_73V0_Nw1J5pZTTdq15mwQ_irBusD0u';
  try{
-  const [pRes,dRes]=await Promise.all([
-   fetch(base,{headers:{apikey:key}}),
-   fetch('https://qbvbiaiwlgldxbnkpoyz.supabase.co/rest/v1/product_documents?select=product_id,document_type,verification_status,storage_path&verification_status=eq.verified&limit=2000',{headers:{apikey:key}})
-  ]);
-  if(!pRes.ok)throw new Error('Published product catalog request failed: '+pRes.status);
-  const rows=await pRes.json();if(!Array.isArray(rows))throw new Error('Unexpected product catalog response');
-  let verifiedDocs=[];if(dRes.ok){const docs=await dRes.json();if(Array.isArray(docs))verifiedDocs=docs;}
-  suppliers=rows.filter(x=>x&&x.id).map(x=>{const p=Array.isArray(x.producers)?(x.producers[0]||{}):(x.producers||{});const docs=verifiedDocs.filter(d=>String(d.product_id)===String(x.id));return {id:String(x.id),name:p.business_name||'Supplier information pending',product:x.name||'',hs:String(x.hs_code||''),spec:[x.category,x.description].filter(Boolean).join(' '),capacity:x.monthly_capacity==null?null:Number(x.monthly_capacity),moq:x.moq==null?null:Number(x.moq),origin:x.origin_regency_city||'',location:p.regency_city||x.origin_regency_city||'',docs:docs.map(d=>norm(d.document_type)),certs:[],lead:null,markets:[],price:x.indicative_price==null?null:Number(x.indicative_price),currency:x.currency||'',note:'Published catalog record. Only document rows with verified status are considered; independent review remains required.'};});
-  dataMode='live';$('data-state').textContent=suppliers.length+' published products loaded; '+verifiedDocs.length+' verified document records returned. Unavailable fields remain unknown.';
+  const res=await fetch(url,{headers:{apikey:key}});
+  if(!res.ok)throw new Error('Published product catalog request failed: '+res.status);
+  const rows=await res.json();if(!Array.isArray(rows))throw new Error('Unexpected product catalog response');
+  suppliers=rows.filter(x=>x&&x.id).map(x=>{const p=Array.isArray(x.producers)?(x.producers[0]||{}):(x.producers||{});return {id:String(x.id),name:p.business_name||'Supplier information pending',product:x.name||'',hs:String(x.hs_code||''),spec:[x.category,x.description].filter(Boolean).join(' '),capacity:x.monthly_capacity==null?null:Number(x.monthly_capacity),moq:x.moq==null?null:Number(x.moq),origin:x.origin_regency_city||'',location:p.regency_city||x.origin_regency_city||'',docs:[],certs:[],lead:null,markets:[],price:x.indicative_price==null?null:Number(x.indicative_price),currency:x.currency||'',note:'Published catalog record. Document evidence is not currently connected to a verified source.'};});
+  dataMode='live';$('data-state').textContent=suppliers.length+' published products loaded. Document, lead-time and destination evidence remain unverified.';
   $('results').innerHTML='<div class="empty">'+(suppliers.length?'Catalog loaded. Enter buyer requirements and run matching.':'No published supplier products are currently available.')+'</div>';
- }catch(e){dataMode='unavailable';$('data-state').textContent='Live catalog or evidence lookup unavailable. Matching is disabled; no synthetic supplier data substituted.';$('results').innerHTML='<div class="empty">Live catalog/evidence unavailable. No matching result generated.</div>';}
+ }catch(e){dataMode='unavailable';$('data-state').textContent='Live catalog unavailable. Matching is disabled; no synthetic supplier data substituted.';$('results').innerHTML='<div class="empty">Live catalog unavailable. No matching result generated.</div>';}
 }
 function scoreSupplier(s,r){
 const dims=[];const add=(name,w,score,reason,gap,known=true)=>dims.push({name,w,score:known?Math.max(0,Math.min(1,score)):0,known,reason,gap});
