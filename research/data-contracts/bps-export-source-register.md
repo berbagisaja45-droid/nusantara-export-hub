@@ -31,7 +31,13 @@ Updated: 2027-01-02
 - Public abstracts describe annual coverage and province, commodity, destination, net weight and FOB value. These publications are suitable for metadata and aggregate validation; do not assume they replace transaction-level/microdata.
 - The 2024 publication reports a 2023–2024 series and 38 provinces.
 
-### National export reference
+#### Public BPS publication — Ekspor Menurut Provinsi Asal Barang 2025
+- Landing page: https://www.bps.go.id/id/publication/2026/10/30/6d4ba815c3f831d7bb2bfff4/ekspor-menurut-provinsi-asal-barang-2025.html
+- Published 30 October 2026.
+- Coverage: 2024–2025, 38 provinces; by sector, commodity group, commodity, destination, net weight and FOB USD.
+- Suitable as the latest public aggregate benchmark and a potential bridge to validate province/destination totals. It is not proven to provide the HS6 microdata needed for product-partner panel construction. Verify table detail in the downloaded publication.
+
+## National export reference
 - BPS Statistik Perdagangan Luar Negeri Indonesia Ekspor 2025: https://www.bps.go.id/id/publication/2026/08/10/556d446e35c86054cb33739f/statistik-perdagangan-luar-negeri-indonesia-ekspor-2025.html
 - BPS abstract says 2025 edition uses HS 2022, reports net weight and FOB USD, and covers commodity, destination, economic group, loading port and province of origin.
 - Use as national-level validation/reference, not as a substitute for the province microdata.
@@ -50,3 +56,10 @@ The 2021 and 2024 microdata are the most directly aligned source candidates for 
 
 ## Data status
 No BPS microdata files have been received or loaded into the research workspace. No empirical results are calculated from these source descriptions.
+
+
+## Latest source check — 2 January 2027
+- BPS 2025 province-origin publication is now the latest public aggregate series identified (2024–2025; 38 provinces).
+- SILASTIK 2024 microdata remains the latest directly verified province-level HS microdata landing page in this source search. A 2025 SILASTIK microdata listing was not located; do not assume availability.
+- Recommended acquisition path: use public 2023–2025 province-origin publications for aggregate benchmarking and request BPS confirmation of 2021–2024 (or later) province-level microdata availability, layout and licensing before procurement.
+- 2023 publication covers 34 provinces while 2024/2025 publications cover 38. Do not splice province-level time series without a documented territorial concordance.
