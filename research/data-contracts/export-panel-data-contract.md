@@ -44,3 +44,28 @@ The read-only inventory on 2 Jan 2027 returned zero rows in nine core tables, in
 
 ## Reproducibility bundle
 Every manuscript extract should include: immutable raw source files; SHA-256 hashes; data dictionary; source/batch manifest; cleaning/exclusion log; HS and province concordance; analysis code; environment lock; tables/figures; and a README with exact run instructions.
+
+## Analysis-ready extract specification (version 1.1)
+Before calculating indicators, create a separate analysis extract with one selected accepted source release for each province × partner × HS code × HS revision × year × flow. Keep the raw file immutable and record the selection rule and excluded batch IDs.
+
+### Aggregate partner handling
+If the source contains both detailed destination rows and a World/aggregate row, use the detailed rows for destination HHI and partner-specific models; use the aggregate row only for total-export denominators after validating its definition. Never add World to its component countries. Record whether territories, confidential destinations and special categories are included.
+
+### Panel completeness report
+Report expected versus observed years, provinces, HS codes and partners separately. Do not assume a balanced panel is required, but explicitly report unbalancedness and coverage by year and province. Suppressed or confidential observations must remain missing, not zero.
+
+### Robustness and inference
+- Recalculate concentration at HS2, HS4 and HS6 where harmonisation permits.
+- Compare destination HHI with top-1/top-5 destination shares.
+- Test value-weighted and quantity-based outcomes only where units are comparable.
+- Report leave-one-destination-out sensitivity for concentrated markets.
+- Cluster standard errors at the level implied by treatment/exposure assignment; discuss few-cluster corrections where needed.
+- Do not label pandemic, commodity-price or policy episodes as causal shocks without a defensible exposure design and pre-trend evidence.
+
+### Minimum reporting tables
+1. Source provenance and coverage by release/year.
+2. Missingness, duplicate and aggregate-row reconciliation.
+3. Descriptive statistics by province and year.
+4. Product and destination concentration distributions.
+5. Main model and identification diagnostics (only if a causal design is justified).
+6. Robustness, sensitivity and placebo/falsification results.
