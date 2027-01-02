@@ -57,3 +57,19 @@ For every downloaded file or extracted table, record:
 
 ## Research integrity
 No empirical values have been extracted by this protocol. Catalogue metadata is not a dataset. The example data row was removed from the panel template so an illustrative value cannot accidentally enter an analysis.
+
+## Source structure review — verified catalogue metadata (2 Jan 2027)
+The BPS 2025 export publication states that it uses HS 2022 and reports net weight, FOB USD, commodity, destination country, economic grouping, loading port and province of origin. This is promising, but the landing-page abstract does not prove that every dimension is jointly cross-tabulated in one table. Inspect table titles and table bodies before assigning the panel grain.
+
+The BPS 2024 Province of Origin publication describes 38 provinces and 2023–2024 data by sector, commodity group, commodity, main destination, net weight and FOB value. It is a useful candidate for province-origin commodity analysis, but again the joint table layout must be inspected. The monthly BPS HS bulletin describes HS2/HS8, destination country, province of loading and loading port; province of loading is NOT province of origin and must not be substituted.
+
+### Defensible fallback hierarchy
+1. If an actual table jointly reports province of origin × commodity × destination × year, use that exact grain and the stated HS nomenclature.
+2. If the joint table reports only province of origin × commodity × year, use that panel; analyse destination diversification separately at national commodity × destination × year.
+3. If only province totals and national HS-destination tables exist, keep two separate panels and do not manufacture province-destination cells.
+4. If only national HS × destination × month is consistently available, shift the main paper to national product-destination export resilience; do not claim provincial microstructure.
+
+### Source citations for the research record
+- BPS, *Indonesia Foreign Trade Statistics: Exports 2025*, catalogue 8202026, publication 06100.26022, release 10 Aug 2026, revised 13 Aug 2026, HS 2022.
+- BPS, *Exports by Province of Origin of Goods 2024*, catalogue 8202029, publication 06100.25037, release 7 Oct 2025, coverage 38 provinces and 2023–2024.
+- BPS monthly *Foreign Trade Statistics Bulletin: Exports by HS*, Dec 2024, publication 06100.25007, describes HS2/HS8, destination, province of loading and port of loading. Province of loading is a different concept from province of origin.
